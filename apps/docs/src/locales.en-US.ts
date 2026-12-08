@@ -60,6 +60,7 @@ export default {
     title: {
       i18nBoundary: 'Multilingual Boundary',
       globalConfig: 'Global Configuration',
+      crudPage: 'HynCrudPage',
       table: 'HynTable',
       form: 'HynForm',
       treeSelect: 'HynTreeSelect',
@@ -80,6 +81,7 @@ export default {
     caption: {
       i18nBoundary: 'Text ownership, backend contracts, and audit judgment for AI coding',
       globalConfig: 'Shared HYN defaults, local overrides, and maintenance rules',
+      crudPage: 'Schema-driven whole-page renderer for standard flat CRUD in plus-ui',
       table: 'Default table for paged CRUD pages, with unified columns, tooltips, and action cells',
       form: 'Project form protocol with unified labels, field grids, control widths, and inner alignment',
       treeSelect:
@@ -99,6 +101,90 @@ export default {
       stable: 'Stable',
       preview: 'Preview',
       planned: 'Planned'
+    }
+  },
+  crudPage: {
+    hero: {
+      kicker: 'HYN CRUD Page',
+      title: 'HynCrudPage',
+      description:
+        'Describe search, table, pagination, form, detail, and standard actions with one schema. Standard flat CRUD no longer needs a business index.vue.',
+      pills: {
+        schema: 'Schema-driven',
+        actions: 'Standard actions',
+        slots: 'Slot escape hatches'
+      }
+    },
+    scope: {
+      kicker: 'Scope',
+      title: 'When to use',
+      description:
+        'It owns only the glue for standard flat tables with the six standard backend endpoints. It does not replace every page.',
+      useTag: 'Use',
+      avoidTag: 'Avoid',
+      use1: 'Flat table pages with standard list/get/add/update/remove/export endpoints.',
+      use2: 'Search, pagination, create/edit, delete, export, and detail are all described by the schema.',
+      use3: 'Use slots for a few custom cells, fields, or detail content instead of repeating page glue.',
+      avoid1: 'Tree tables, master-detail pages, dashboards, workflows, reports, and batch import previews.',
+      avoid2: 'The list is not rows + total, or the backend is not /{resource}/list and /{resource}/{id}.',
+      avoid3: 'The whole page layout must change, not just the table, dialog, or a single cell.',
+      note: 'HynCrudPage is a plus-ui application-level composite, not part of the standalone @7mrlan/hyn-ui package. This page is an integration guide, so the component site does not include a live demo.'
+    },
+    schema: {
+      kicker: 'Schema',
+      title: 'One schema per page',
+      description:
+        'Keep the schema in the business page folder; the registry discovers it automatically, and code matches the menu pageCode.',
+      codeTitle: 'src/views/system/notice/schema.ts',
+      code: `import type { NoticeVO } from '@/api/system/notice/types';
+import type { HynCrudSchema } from '@/components/Hyn/types';
+
+const schema: HynCrudSchema<NoticeVO> = {
+  code: 'system_notice',
+  title: 'app.systemNotice.listTitle',
+  resource: 'system/notice',
+  rowKey: 'noticeId',
+  selection: true,
+  search: [
+    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle' },
+    { prop: 'status', label: 'app.systemNotice.field.status', type: 'select', dict: 'sys_normal_disable' }
+  ],
+  columns: [
+    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', minWidth: 220 },
+    { prop: 'status', label: 'app.systemNotice.field.status', dict: 'sys_normal_disable', width: 100 },
+    { prop: 'createTime', label: 'app.systemNotice.field.createTime', type: 'date', width: 180 }
+  ],
+  form: {
+    fields: [
+      { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', type: 'input', required: true },
+      { prop: 'status', label: 'app.systemNotice.field.status', type: 'radio', dict: 'sys_normal_disable' }
+    ]
+  },
+  rowActions: [{ key: 'edit' }, { key: 'delete' }, { key: 'detail' }]
+};
+
+export default schema;`
+    },
+    menu: {
+      kicker: 'Menu',
+      title: 'Generic route',
+      description: 'Point the menu to crud/index and pass pageCode in query. No business .vue is needed.',
+      codeTitle: 'Menu configuration',
+      code: `component = crud/index
+query = {"pageCode":"system_notice"}`
+    },
+    rules: {
+      kicker: 'Delivery rules',
+      title: 'Do / Don’t',
+      description: 'Use this checklist when AI generates standard CRUD.',
+      doTag: 'Do',
+      dontTag: 'Don’t',
+      do1: 'Bind the schema to a concrete VO; rowKey, search, columns, and form props must come from the VO.',
+      do2: 'Use exactly one of dict or options for choice fields; advanced config.type must match the field type.',
+      do3: 'Run pnpm verify and pnpm lint:crud after writing.',
+      dont1: 'Do not generate a business index.vue or repeat the six generic endpoints for standard CRUD.',
+      dont2: 'Do not put detail in toolbar; detail belongs in rowActions.',
+      dont3: 'Do not force tree tables, master-detail pages, or dashboards into HynCrudPage.'
     }
   },
   globalConfig: {

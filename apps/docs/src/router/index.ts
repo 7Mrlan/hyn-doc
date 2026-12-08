@@ -6,6 +6,7 @@ import DocsLayout from '@/layout.vue';
 /** 文档页 slug 与按需加载器的唯一映射，新增页面时必须显式登记。 */
 const docPageLoaders = {
   'cron-expression': () => import('@/docs/pages/cron-expression.vue'),
+  'crud-page': () => import('@/docs/pages/crud-page.vue'),
   'dept-select': () => import('@/docs/pages/dept-select.vue'),
   dialog: () => import('@/docs/pages/dialog.vue'),
   'entity-picker': () => import('@/docs/pages/entity-picker.vue'),

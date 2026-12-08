@@ -60,6 +60,7 @@ export default {
     title: {
       i18nBoundary: '多语言边界',
       globalConfig: '全局配置',
+      crudPage: 'HynCrudPage',
       table: 'HynTable',
       form: 'HynForm',
       treeSelect: 'HynTreeSelect',
@@ -80,6 +81,7 @@ export default {
     caption: {
       i18nBoundary: 'AI 编码时的文本归属、后端契约和审计判断',
       globalConfig: 'HYN 公共行为默认值、局部覆盖和维护规则',
+      crudPage: 'plus-ui 标准平铺 CRUD 的 schema 整页渲染器',
       table: '普通分页 CRUD 默认表格，统一列配置、tooltip 和操作列',
       form: '项目标准表单协议，统一 label、字段栅格、控件宽度和内部对齐',
       treeSelect: '通用树选择字段，支持层级树、虚拟平铺、本地搜索和父子独立选择',
@@ -95,6 +97,87 @@ export default {
       stable: '稳定',
       preview: '预览',
       planned: '规划'
+    }
+  },
+  crudPage: {
+    hero: {
+      kicker: 'HYN CRUD 页面',
+      title: 'HynCrudPage',
+      description: '用一张 schema 描述搜索、表格、分页、表单、查看和标准动作；标准平铺 CRUD 不再生成业务 index.vue。',
+      pills: {
+        schema: 'schema 驱动',
+        actions: '标准动作',
+        slots: '插槽逃生口'
+      }
+    },
+    scope: {
+      kicker: '适用边界',
+      title: '什么时候用',
+      description: '它只接管“标准平铺表格 + 后端标准六端点”的重复胶水，不替代所有页面。',
+      useTag: '适用',
+      avoidTag: '不适用',
+      use1: '标准 list/get/add/update/remove/export 的平铺表格页。',
+      use2: '搜索、分页、新增编辑、删除、导出和查看都由 schema 描述。',
+      use3: '少量自定义单元格、字段或查看内容用插槽，不写整页胶水。',
+      avoid1: '树表、主从表、看板、流程、报表和批量导入预览。',
+      avoid2: '列表不是 rows + total，或后端路径不是 /{resource}/list、/{resource}/{id}。',
+      avoid3: '需要替换整页布局，而不是只换表格、弹窗或某一格。',
+      note: 'HynCrudPage 是 plus-ui 的应用级组合层，不在 @7mrlan/hyn-ui 独立包内；本文是集成说明，组件站不提供 live demo。'
+    },
+    schema: {
+      kicker: 'schema',
+      title: '一个页面一张 schema',
+      description: 'schema 放在业务页面目录，registry 自动扫描；code 与菜单 pageCode 对应。',
+      codeTitle: 'src/views/system/notice/schema.ts',
+      code: `import type { NoticeVO } from '@/api/system/notice/types';
+import type { HynCrudSchema } from '@/components/Hyn/types';
+
+const schema: HynCrudSchema<NoticeVO> = {
+  code: 'system_notice',
+  title: 'app.systemNotice.listTitle',
+  resource: 'system/notice',
+  rowKey: 'noticeId',
+  selection: true,
+  search: [
+    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle' },
+    { prop: 'status', label: 'app.systemNotice.field.status', type: 'select', dict: 'sys_normal_disable' }
+  ],
+  columns: [
+    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', minWidth: 220 },
+    { prop: 'status', label: 'app.systemNotice.field.status', dict: 'sys_normal_disable', width: 100 },
+    { prop: 'createTime', label: 'app.systemNotice.field.createTime', type: 'date', width: 180 }
+  ],
+  form: {
+    fields: [
+      { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', type: 'input', required: true },
+      { prop: 'status', label: 'app.systemNotice.field.status', type: 'radio', dict: 'sys_normal_disable' }
+    ]
+  },
+  rowActions: [{ key: 'edit' }, { key: 'delete' }, { key: 'detail' }]
+};
+
+export default schema;`
+    },
+    menu: {
+      kicker: '菜单约定',
+      title: '通用路由',
+      description: '菜单指向 crud/index，query 传 pageCode；页面不再需要业务 .vue。',
+      codeTitle: '菜单配置',
+      code: `component = crud/index
+query = {"pageCode":"system_notice"}`
+    },
+    rules: {
+      kicker: '交付规则',
+      title: 'Do / Don’t',
+      description: 'AI 生成标准 CRUD 时按这几条自检。',
+      doTag: 'Do',
+      dontTag: 'Don’t',
+      do1: 'schema 绑定具体 VO，rowKey、搜索、列、表单的 prop 都来自 VO。',
+      do2: '选择类字段只在 dict / options 中二选一，高级控件 config.type 与字段 type 一致。',
+      do3: '写完运行 pnpm verify 和 pnpm lint:crud。',
+      dont1: '不要为标准 CRUD 生成业务 index.vue 或重复写通用六端点。',
+      dont2: '不要把 detail 放进 toolbar，查看只能放 rowActions。',
+      dont3: '不要把树表、主从、看板硬塞进 HynCrudPage。'
     }
   },
   globalConfig: {

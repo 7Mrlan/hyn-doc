@@ -30,6 +30,15 @@ export const hynComponentDocEntries: HynComponentDocEntry[] = [
     status: 'stable'
   },
   {
+    slug: 'crud-page',
+    kind: 'guide',
+    titleKey: 'hynDocs.catalog.title.crudPage',
+    captionKey: 'hynDocs.catalog.caption.crudPage',
+    categoryKey: 'hynDocs.catalog.category.guide',
+    order: 4,
+    status: 'preview'
+  },
+  {
     slug: 'i18n-boundary',
     kind: 'guide',
     titleKey: 'hynDocs.catalog.title.i18nBoundary',

@@ -42,7 +42,7 @@
         <h2 data-doc-heading>{{ t('hynDocs.crudPage.schema.title') }}</h2>
         <p>{{ t('hynDocs.crudPage.schema.description') }}</p>
       </div>
-      <doc-code-block :title="t('hynDocs.crudPage.schema.codeTitle')" :code="t('hynDocs.crudPage.schema.code')" />
+      <doc-code-block :title="t('hynDocs.crudPage.schema.codeTitle')" :code="schemaCode" />
     </section>
 
     <section class="hyn-doc-section">
@@ -51,7 +51,7 @@
         <h2 data-doc-heading>{{ t('hynDocs.crudPage.menu.title') }}</h2>
         <p>{{ t('hynDocs.crudPage.menu.description') }}</p>
       </div>
-      <doc-code-block :title="t('hynDocs.crudPage.menu.codeTitle')" :code="t('hynDocs.crudPage.menu.code')" />
+      <doc-code-block :title="t('hynDocs.crudPage.menu.codeTitle')" :code="menuCode" />
     </section>
 
     <section class="hyn-doc-section">
@@ -102,7 +102,8 @@ const avoidItems = computed(() => [
 const doItems = computed(() => [
   t('hynDocs.crudPage.rules.do1'),
   t('hynDocs.crudPage.rules.do2'),
-  t('hynDocs.crudPage.rules.do3')
+  t('hynDocs.crudPage.rules.do3'),
+  t('hynDocs.crudPage.rules.do4')
 ]);
 
 /** Don't 清单对应最容易让 AI 退回手写页面的写法。 */
@@ -111,4 +112,38 @@ const dontItems = computed(() => [
   t('hynDocs.crudPage.rules.dont2'),
   t('hynDocs.crudPage.rules.dont3')
 ]);
+
+/** schema 示例代码属于展示型源码，直接作为组件常量，不走 vue-i18n 消息编译。 */
+const schemaCode = `import type { NoticeVO } from '@/api/system/notice/types';
+import type { HynCrudSchema } from '@/components/Hyn/types';
+
+const schema: HynCrudSchema<NoticeVO> = {
+  code: 'system_notice',
+  title: 'app.systemNotice.listTitle',
+  resource: 'system/notice',
+  rowKey: 'noticeId',
+  selection: true,
+  search: [
+    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle' },
+    { prop: 'status', label: 'app.systemNotice.field.status', type: 'select', dict: 'sys_normal_disable' }
+  ],
+  columns: [
+    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', minWidth: 220 },
+    { prop: 'status', label: 'app.systemNotice.field.status', dict: 'sys_normal_disable', width: 100 },
+    { prop: 'createTime', label: 'app.systemNotice.field.createTime', type: 'date', width: 180 }
+  ],
+  form: {
+    fields: [
+      { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', type: 'input', required: true },
+      { prop: 'status', label: 'app.systemNotice.field.status', type: 'radio', dict: 'sys_normal_disable' }
+    ]
+  },
+  rowActions: [{ key: 'edit' }, { key: 'delete' }, { key: 'detail' }]
+};
+
+export default schema;`;
+
+/** 菜单约定是纯文案代码块，同样不走 vue-i18n，避免 `@`、`{` 等字符被当作消息语法。 */
+const menuCode = `component = crud/index
+query = {"pageCode":"system_notice"}`;
 </script>

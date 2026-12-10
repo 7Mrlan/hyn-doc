@@ -120,51 +120,25 @@ export default {
       use2: '搜索、分页、新增编辑、删除、导出和查看都由 schema 描述。',
       use3: '少量自定义单元格、字段或查看内容用插槽，不写整页胶水。',
       avoid1: '树表、主从表、看板、流程、报表和批量导入预览。',
-      avoid2: '列表不是 rows + total，或后端路径不是 /{resource}/list、/{resource}/{id}。',
+      // 路径里的 {resource}/{id} 用 vue-i18n 字面转义，避免被当成占位符
+      avoid2: "列表不是 rows + total，或后端路径不是 /{'{'}resource{'}'}/list、/{'{'}resource{'}'}/{'{'}id{'}'}。",
       avoid3: '需要替换整页布局，而不是只换表格、弹窗或某一格。',
-      note: 'HynCrudPage 是 plus-ui 的应用级组合层，不在 @7mrlan/hyn-ui 独立包内；本文是集成说明，组件站不提供 live demo。'
+      // @7mrlan 的 @ 是 vue-i18n linked 保留字符，用字面转义展示
+      note: "HynCrudPage 是 plus-ui 的应用级组合层，不在 {'@'}7mrlan/hyn-ui 独立包内；本文是集成说明，组件站不提供 live demo。"
     },
     schema: {
       kicker: 'schema',
       title: '一个页面一张 schema',
       description: 'schema 放在业务页面目录，registry 自动扫描；code 与菜单 pageCode 对应。',
-      codeTitle: 'src/views/system/notice/schema.ts',
-      code: `import type { NoticeVO } from '@/api/system/notice/types';
-import type { HynCrudSchema } from '@/components/Hyn/types';
-
-const schema: HynCrudSchema<NoticeVO> = {
-  code: 'system_notice',
-  title: 'app.systemNotice.listTitle',
-  resource: 'system/notice',
-  rowKey: 'noticeId',
-  selection: true,
-  search: [
-    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle' },
-    { prop: 'status', label: 'app.systemNotice.field.status', type: 'select', dict: 'sys_normal_disable' }
-  ],
-  columns: [
-    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', minWidth: 220 },
-    { prop: 'status', label: 'app.systemNotice.field.status', dict: 'sys_normal_disable', width: 100 },
-    { prop: 'createTime', label: 'app.systemNotice.field.createTime', type: 'date', width: 180 }
-  ],
-  form: {
-    fields: [
-      { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', type: 'input', required: true },
-      { prop: 'status', label: 'app.systemNotice.field.status', type: 'radio', dict: 'sys_normal_disable' }
-    ]
-  },
-  rowActions: [{ key: 'edit' }, { key: 'delete' }, { key: 'detail' }]
-};
-
-export default schema;`
+      // 代码内容由组件常量提供，这里只留文件路径标题
+      codeTitle: 'src/views/system/notice/schema.ts'
     },
     menu: {
       kicker: '菜单约定',
       title: '通用路由',
       description: '菜单指向 crud/index，query 传 pageCode；页面不再需要业务 .vue。',
-      codeTitle: '菜单配置',
-      code: `component = crud/index
-query = {"pageCode":"system_notice"}`
+      // 菜单代码内容由组件常量提供，这里只留标题
+      codeTitle: '菜单配置'
     },
     rules: {
       kicker: '交付规则',

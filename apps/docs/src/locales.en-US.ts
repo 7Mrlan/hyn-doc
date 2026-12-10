@@ -126,52 +126,26 @@ export default {
       use2: 'Search, pagination, create/edit, delete, export, and detail are all described by the schema.',
       use3: 'Use slots for a few custom cells, fields, or detail content instead of repeating page glue.',
       avoid1: 'Tree tables, master-detail pages, dashboards, workflows, reports, and batch import previews.',
-      avoid2: 'The list is not rows + total, or the backend is not /{resource}/list and /{resource}/{id}.',
+      // Literal {resource}/{id} in paths, escaped from vue-i18n placeholders
+      avoid2: "The list is not rows + total, or the backend is not /{'{'}resource{'}'}/list and /{'{'}resource{'}'}/{'{'}id{'}'}.",
       avoid3: 'The whole page layout must change, not just the table, dialog, or a single cell.',
-      note: 'HynCrudPage is a plus-ui application-level composite, not part of the standalone @7mrlan/hyn-ui package. This page is an integration guide, so the component site does not include a live demo.'
+      // The @ in @7mrlan is a vue-i18n linked reserved char; escape it for literal display
+      note: "HynCrudPage is a plus-ui application-level composite, not part of the standalone {'@'}7mrlan/hyn-ui package. This page is an integration guide, so the component site does not include a live demo."
     },
     schema: {
       kicker: 'Schema',
       title: 'One schema per page',
       description:
         'Keep the schema in the business page folder; the registry discovers it automatically, and code matches the menu pageCode.',
-      codeTitle: 'src/views/system/notice/schema.ts',
-      code: `import type { NoticeVO } from '@/api/system/notice/types';
-import type { HynCrudSchema } from '@/components/Hyn/types';
-
-const schema: HynCrudSchema<NoticeVO> = {
-  code: 'system_notice',
-  title: 'app.systemNotice.listTitle',
-  resource: 'system/notice',
-  rowKey: 'noticeId',
-  selection: true,
-  search: [
-    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle' },
-    { prop: 'status', label: 'app.systemNotice.field.status', type: 'select', dict: 'sys_normal_disable' }
-  ],
-  columns: [
-    { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', minWidth: 220 },
-    { prop: 'status', label: 'app.systemNotice.field.status', dict: 'sys_normal_disable', width: 100 },
-    { prop: 'createTime', label: 'app.systemNotice.field.createTime', type: 'date', width: 180 }
-  ],
-  form: {
-    fields: [
-      { prop: 'noticeTitle', label: 'app.systemNotice.field.noticeTitle', type: 'input', required: true },
-      { prop: 'status', label: 'app.systemNotice.field.status', type: 'radio', dict: 'sys_normal_disable' }
-    ]
-  },
-  rowActions: [{ key: 'edit' }, { key: 'delete' }, { key: 'detail' }]
-};
-
-export default schema;`
+      // The code content lives in the page component constant; only the file path title stays here
+      codeTitle: 'src/views/system/notice/schema.ts'
     },
     menu: {
       kicker: 'Menu',
       title: 'Generic route',
       description: 'Point the menu to crud/index and pass pageCode in query. No business .vue is needed.',
-      codeTitle: 'Menu configuration',
-      code: `component = crud/index
-query = {"pageCode":"system_notice"}`
+      // The menu code content lives in the page component constant; only the title stays here
+      codeTitle: 'Menu configuration'
     },
     rules: {
       kicker: 'Delivery rules',

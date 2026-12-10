@@ -182,6 +182,8 @@ query = {"pageCode":"system_notice"}`
       do1: 'Bind the schema to a concrete VO; rowKey, search, columns, and form props must come from the VO.',
       do2: 'Use exactly one of dict or options for choice fields; advanced config.type must match the field type.',
       do3: 'Run pnpm verify and pnpm lint:crud after writing.',
+      // Detail reuses the form and disables it by default; configure detail.mode only for a read-only list
+      do4: 'Detail reuses the form and disables it by default; write detail.mode: descriptions only for a read-only list.',
       dont1: 'Do not generate a business index.vue or repeat the six generic endpoints for standard CRUD.',
       dont2: 'Do not put detail in toolbar; detail belongs in rowActions.',
       dont3: 'Do not force tree tables, master-detail pages, or dashboards into HynCrudPage.'

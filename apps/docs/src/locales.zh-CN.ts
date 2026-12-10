@@ -175,6 +175,8 @@ query = {"pageCode":"system_notice"}`
       do1: 'schema 绑定具体 VO，rowKey、搜索、列、表单的 prop 都来自 VO。',
       do2: '选择类字段只在 dict / options 中二选一，高级控件 config.type 与字段 type 一致。',
       do3: '写完运行 pnpm verify 和 pnpm lint:crud。',
+      // 查看默认复用表单整体禁用；只有要描述列表时才配置 detail.mode
+      do4: '查看默认复用表单整体禁用；需要描述列表才写 detail.mode: descriptions。',
       dont1: '不要为标准 CRUD 生成业务 index.vue 或重复写通用六端点。',
       dont2: '不要把 detail 放进 toolbar，查看只能放 rowActions。',
       dont3: '不要把树表、主从、看板硬塞进 HynCrudPage。'

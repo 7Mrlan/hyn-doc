@@ -2238,7 +2238,7 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
       title: '拖拽上传、取消与失败重试',
       /** 上传组件文档文案：description。 */
       description:
-        '文档站通过运行时 `uploadFile` 模拟传输，不请求真实服务器。打开“模拟上传失败”开关后提交文件，可以看到失败层、重试和重新选择；上传过程中可点击取消；上传完成后 `v-model` 只保存持久化路径。',
+        '文档站通过运行时 `uploadFile` 模拟传输，不请求真实服务器。可以直接上传一个插件包，查看进度与取消、上传完成后收起的文件卡片以及删除后回到拖拽区；上传完成后 `v-model` 只保存持久化路径。',
       /** 上传组件文档文案：simulateError。 */
       simulateError: '模拟上传失败',
       /** 上传组件文档文案：simulatedError。 */

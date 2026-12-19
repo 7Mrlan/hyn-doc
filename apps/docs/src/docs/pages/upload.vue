@@ -27,16 +27,7 @@
             :file-type="['zip', 'rar', '7z']"
             :file-size="200"
             sub-directory="plugin"
-            :upload-extra-data="uploadExtraData"
           />
-          <label class="upload-demo__switch">
-            <el-switch v-model="simulateError" />
-            <span>{{ t('hynDocs.upload.live.simulateError') }}</span>
-          </label>
-          <div class="upload-demo__meta">
-            <span>{{ t('hynDocs.upload.live.pathLabel') }}</span>
-            <code>{{ filePath || t('hynDocs.upload.live.emptyPath') }}</code>
-          </div>
         </div>
       </div>
     </section>
@@ -108,7 +99,6 @@
 </template>
 
 <script setup name="HynUploadDoc" lang="ts">
-import { ElSwitch } from 'element-plus';
 import { HynUpload } from '@7mrlan/hyn-ui';
 import { useAppI18n } from '@/utils/i18n';
 import DocCodeBlock from '../DocCodeBlock.vue';
@@ -126,11 +116,6 @@ interface DocApiRow {
 const { t } = useAppI18n();
 /** 实时示例绑定的持久化路径。 */
 const filePath = ref('');
-/** 是否打开模拟上传失败开关。 */
-const simulateError = ref(false);
-
-/** 打开模拟失败开关时把参数传给文档宿主，演示失败层、重试与重新选择。 */
-const uploadExtraData = computed(() => (simulateError.value ? { simulateError: 'true' } : undefined));
 
 /** Props、Events 与运行时宿主契约表格行。 */
 const apiRows = computed<DocApiRow[]>(() => [
@@ -178,33 +163,7 @@ const acceptanceItems = computed<string[]>(() => [
 
 <style scoped lang="scss">
 .upload-demo {
-  display: grid;
-  gap: 12px;
   width: 100%;
   max-width: 520px;
-}
-
-.upload-demo__switch {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--app-text-muted, #909199);
-  font-size: 13px;
-}
-
-.upload-demo__meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--app-text-muted, #909199);
-  font-size: 12px;
-
-  code {
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: var(--el-fill-color-light, #f5f7fa);
-    color: var(--app-text-title, #303133);
-    word-break: break-all;
-  }
 }
 </style>

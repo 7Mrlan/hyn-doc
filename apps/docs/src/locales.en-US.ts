@@ -2390,7 +2390,7 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
       title: 'Drag upload, cancel, and retry',
       /** 上传组件文档文案：description。 */
       description:
-        'The docs site simulates transport through the runtime `uploadFile` without contacting a real server. Turn on “Simulate upload failure” and submit a file to see the failure layer, retry, and choose-another actions; cancel is available while uploading; `v-model` stores only the persisted path after success.',
+        'The docs site simulates transport through the runtime `uploadFile` without contacting a real server. Upload one plugin package to see progress and cancel, the compact file card after completion, and returning to the dropzone after removal; `v-model` stores only the persisted path after success.',
       /** 上传组件文档文案：simulateError。 */
       simulateError: 'Simulate upload failure',
       /** 上传组件文档文案：simulatedError。 */

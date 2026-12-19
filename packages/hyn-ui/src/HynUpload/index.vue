@@ -1,8 +1,8 @@
 <template>
   <div class="hyn-upload" :class="{ 'is-disabled': disabled }">
-    <!-- 空闲/上传中和已上传两个状态共用同一位置切换，先出后进避免新旧内容叠影 -->
-    <Transition name="hyn-upload-swap" mode="out-in">
-      <div v-if="hasFile" key="file" class="hyn-upload__panel hyn-upload__file">
+    <!-- 同一个外框在空闲、上传中、失败和已上传之间原地变形，供 View Transitions API 按名称捕获共享元素 -->
+    <div class="hyn-upload__frame" :class="`is-${stage}`" :style="{ viewTransitionName: frameName }">
+      <template v-if="hasFile">
         <div class="hyn-upload__file-icon">
           <el-icon><Document /></el-icon>
         </div>
@@ -18,62 +18,55 @@
             <el-icon><Delete /></el-icon>
           </el-button>
         </el-tooltip>
-      </div>
+      </template>
 
-      <div v-else key="idle" class="hyn-upload__panel">
-        <!-- el-upload 在上传期间保持挂载，进度层/失败层盖在同一个拖拽框内，框体不跳动 -->
-        <el-upload
-          ref="uploadRef"
-          drag
-          class="hyn-upload__dropzone"
-          :class="{ 'is-uploading': uploading, 'is-failed': hasError }"
-          :accept="accept"
-          :show-file-list="false"
-          :disabled="uploading || disabled || hasError"
-          :before-upload="handleBeforeUpload"
-          :http-request="handleHttpRequest"
-        >
-          <div class="hyn-upload__body" :class="{ 'is-hidden': uploading || hasFile || hasError }">
-            <div class="hyn-upload__badge">
-              <el-icon><UploadFilled /></el-icon>
-            </div>
-            <div class="hyn-upload__title">
-              <span>{{ t('app.hynUpload.dragText') }}</span>
-              <em>{{ t('app.hynUpload.chooseFile') }}</em>
-            </div>
+      <el-upload
+        v-else
+        ref="uploadRef"
+        drag
+        class="hyn-upload__dropzone"
+        :accept="accept"
+        :show-file-list="false"
+        :disabled="uploading || disabled || hasError"
+        :before-upload="handleBeforeUpload"
+        :http-request="handleHttpRequest"
+      >
+        <div v-if="uploading" class="hyn-upload__progress-layer" role="status" aria-live="polite">
+          <div class="hyn-upload__progress-head">
+            <span class="hyn-upload__progress-label">{{ t('app.hynUpload.uploading') }}</span>
+            <span class="hyn-upload__progress-value">{{ progress }}%</span>
           </div>
-          <Transition name="hyn-upload-progress" mode="out-in">
-            <div v-if="uploading" key="progress" class="hyn-upload__overlay hyn-upload__progress-layer" role="status" aria-live="polite">
-              <div class="hyn-upload__progress-head">
-                <span class="hyn-upload__progress-label">{{ t('app.hynUpload.uploading') }}</span>
-                <span class="hyn-upload__progress-value">{{ progress }}%</span>
-              </div>
-              <el-progress :percentage="progress" :show-text="false" :stroke-width="6" />
-              <div class="hyn-upload__progress-actions">
-                <el-button size="small" @click.stop="handleCancel">{{ t('app.hynUpload.cancel') }}</el-button>
-              </div>
-            </div>
-            <div v-else-if="hasError" key="error" class="hyn-upload__overlay hyn-upload__error-layer" role="alert">
-              <el-icon class="hyn-upload__error-icon"><WarningFilled /></el-icon>
-              <div class="hyn-upload__error-title">{{ t('app.hynUpload.errorTitle') }}</div>
-              <div class="hyn-upload__error-message" :title="errorMessage">{{ errorMessage }}</div>
-              <div class="hyn-upload__error-actions">
-                <el-button type="primary" size="small" @click.stop="handleRetry">{{ t('app.hynUpload.retry') }}</el-button>
-                <el-button size="small" @click.stop="handleReselect">{{ t('app.hynUpload.reselect') }}</el-button>
-              </div>
-            </div>
-          </Transition>
-          <template #tip>
-            <div v-if="showTip && resolvedTip" class="hyn-upload__hint">{{ resolvedTip }}</div>
-          </template>
-        </el-upload>
-      </div>
-    </Transition>
+          <el-progress :percentage="progress" :show-text="false" :stroke-width="6" />
+          <div class="hyn-upload__progress-actions">
+            <el-button size="small" @click.stop="handleCancel">{{ t('app.hynUpload.cancel') }}</el-button>
+          </div>
+        </div>
+        <div v-else-if="hasError" class="hyn-upload__error-layer" role="alert">
+          <el-icon class="hyn-upload__error-icon"><WarningFilled /></el-icon>
+          <div class="hyn-upload__error-title">{{ t('app.hynUpload.errorTitle') }}</div>
+          <div class="hyn-upload__error-message" :title="errorMessage">{{ errorMessage }}</div>
+          <div class="hyn-upload__error-actions">
+            <el-button type="primary" size="small" @click.stop="handleRetry">{{ t('app.hynUpload.retry') }}</el-button>
+            <el-button size="small" @click.stop="handleReselect">{{ t('app.hynUpload.reselect') }}</el-button>
+          </div>
+        </div>
+        <div v-else class="hyn-upload__body">
+          <div class="hyn-upload__badge">
+            <el-icon><UploadFilled /></el-icon>
+          </div>
+          <div class="hyn-upload__title">
+            <span>{{ t('app.hynUpload.dragText') }}</span>
+            <em>{{ t('app.hynUpload.chooseFile') }}</em>
+          </div>
+        </div>
+      </el-upload>
+    </div>
+    <div v-if="showTip && resolvedTip && !hasFile" class="hyn-upload__hint">{{ resolvedTip }}</div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId } from 'vue';
 import { ElButton, ElIcon, ElProgress, ElTooltip, ElUpload } from 'element-plus';
 import type { UploadInstance, UploadRawFile, UploadRequestOptions } from 'element-plus';
 import { CircleCheckFilled, Delete, Document, UploadFilled, WarningFilled } from '@element-plus/icons-vue';
@@ -82,8 +75,8 @@ import type { HynUploadEmits, HynUploadProps } from './types';
 
 /**
  * HYN 上传组件
- * 说明：通过运行时 uploadFile 上传单个文件，交互与 FilePickerRenderer 的拖拽区保持一致；
- *      上传进度盖在拖拽框内展示，支持上传中取消和失败后在框内重试，上传完成后先淡出拖拽框再升起文件卡片。
+ * 说明：通过运行时 uploadFile 上传单个文件，同一个外框在空闲、上传中、失败和已上传之间原地变形；
+ *      状态变更放进 View Transitions API 回调里执行，旧快照在新 DOM 写入前捕获，新快照在 nextTick 后捕获。
  */
 const props = withDefaults(defineProps<HynUploadProps>(), {
   modelValue: '',
@@ -111,6 +104,11 @@ const failedFile = shallowRef<UploadRawFile | null>(null);
 /** 失败原因，非空即进入框内失败态 */
 const errorMessage = ref('');
 
+/** 每个实例独立命名，页面存在多个上传组件时共享元素过渡互不干扰。 */
+const frameName = `hyn-upload-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+/** 当前实例插入的 view-transition 样式，卸载时移除。 */
+let transitionStyle: HTMLStyleElement | null = null;
+
 /** 原生文件选择器的 accept 属性 */
 const accept = computed(() =>
   props.fileType.map(type => (type.startsWith('.') ? type : `.${type}`)).join(',')
@@ -124,6 +122,17 @@ const fileName = computed(() => getFileName(props.modelValue));
 
 /** 是否处于失败态 */
 const hasError = computed(() => Boolean(errorMessage.value));
+
+/** 当前展示状态，用于选择外框样式 */
+const stage = computed(() => {
+  if (hasFile.value) {
+    return 'file';
+  }
+  if (uploading.value) {
+    return 'uploading';
+  }
+  return hasError.value ? 'error' : 'idle';
+});
 
 /** 提示文案：业务自定义优先，否则按格式和大小自动拼接 */
 const resolvedTip = computed(() => {
@@ -157,6 +166,81 @@ function buildUploadQuery(): Record<string, string> {
     query.subDirectory = props.subDirectory;
   }
   return query;
+}
+
+/**
+ * 注入当前实例的 view-transition 样式
+ * 说明：新旧快照用 plus-lighter 线性互补淡入淡出，外框始终保持不透明；减少动态效果时去掉几何变形只保留 150ms 淡入淡出。
+ */
+function ensureTransitionStyle(): void {
+  if (transitionStyle || typeof document === 'undefined') {
+    return;
+  }
+  transitionStyle = document.createElement('style');
+  transitionStyle.dataset.hynUpload = frameName;
+  transitionStyle.textContent = `
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(${frameName}) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-image-pair(${frameName}) {
+  isolation: isolate;
+}
+::view-transition-old(${frameName}) {
+  animation: hyn-upload-vt-out 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  mix-blend-mode: plus-lighter;
+}
+::view-transition-new(${frameName}) {
+  animation: hyn-upload-vt-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  mix-blend-mode: plus-lighter;
+}
+@keyframes hyn-upload-vt-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes hyn-upload-vt-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(${frameName}) {
+    animation: none;
+  }
+  ::view-transition-old(${frameName}),
+  ::view-transition-new(${frameName}) {
+    animation-duration: 0.15s;
+    animation-timing-function: ease;
+  }
+}`;
+  document.head.appendChild(transitionStyle);
+}
+
+/**
+ * 用 View Transitions API 包住状态变更
+ * 说明：浏览器在调用时捕获旧快照，update 内同步修改响应式数据，nextTick 后 DOM 已是最新状态再捕获新快照。
+ */
+function withViewTransition(update: () => void): void {
+  if (typeof document.startViewTransition !== 'function') {
+    update();
+    return;
+  }
+  ensureTransitionStyle();
+  document.startViewTransition(() => {
+    update();
+    return nextTick();
+  });
 }
 
 /** 从完整路径或文件名中取最后一段作为展示名 */
@@ -210,10 +294,12 @@ function handleHttpRequest(options: UploadRequestOptions): Promise<void> {
  * 说明：通过运行时 uploadFile 执行传输，失败时保留原文件供重试，中止通过 AbortController 完成。
  */
 function beginUpload(file: UploadRawFile): void {
-  errorMessage.value = '';
-  failedFile.value = null;
-  uploading.value = true;
-  progress.value = 0;
+  withViewTransition(() => {
+    errorMessage.value = '';
+    failedFile.value = null;
+    uploading.value = true;
+    progress.value = 0;
+  });
 
   const controller = new AbortController();
   abortControllerRef.value = controller;
@@ -257,10 +343,11 @@ function handleUploadSuccess(result: { fileName?: string; url?: string }, file: 
     if (!path) {
       throw new Error(t('app.hynUpload.failed'));
     }
-    progress.value = 100;
-    resetUploadState();
-    emit('update:modelValue', path);
-    emit('success', { fileName: getFileName(path), storedPath: path, url: result.url || '' });
+    withViewTransition(() => {
+      resetUploadState();
+      emit('update:modelValue', path);
+      emit('success', { fileName: getFileName(path), storedPath: path, url: result.url || '' });
+    });
   } catch (error) {
     handleUploadError(error, file);
   }
@@ -268,9 +355,11 @@ function handleUploadSuccess(result: { fileName?: string; url?: string }, file: 
 
 /** 上传失败：保留原文件，在拖拽框内展示失败原因和重试入口 */
 function handleUploadError(error: unknown, file: UploadRawFile): void {
-  resetUploadState();
-  failedFile.value = file;
-  errorMessage.value = formatUploadErrorMessage(error);
+  withViewTransition(() => {
+    resetUploadState();
+    failedFile.value = file;
+    errorMessage.value = formatUploadErrorMessage(error);
+  });
 }
 
 /** 取消上传：中止请求并回到可重新选择文件的状态 */
@@ -278,9 +367,11 @@ function handleCancel(): void {
   const controller = abortControllerRef.value;
   abortControllerRef.value = null;
   controller?.abort();
-  failedFile.value = null;
-  errorMessage.value = '';
-  resetUploadState();
+  withViewTransition(() => {
+    failedFile.value = null;
+    errorMessage.value = '';
+    resetUploadState();
+  });
 }
 
 /** 重试上传：直接复用失败文件重新发起请求 */
@@ -292,11 +383,13 @@ function handleRetry(): void {
   beginUpload(file);
 }
 
-/** 放弃失败文件，回到初始拖拽区重新选择 */
+/** 放弃失败文件，回到初始拖拽框重新选择 */
 function handleReselect(): void {
-  failedFile.value = null;
-  errorMessage.value = '';
-  resetUploadState();
+  withViewTransition(() => {
+    failedFile.value = null;
+    errorMessage.value = '';
+    resetUploadState();
+  });
 }
 
 /** 清理上传中状态和 el-upload 内部文件队列，避免再次选择时受旧文件干扰 */
@@ -320,15 +413,19 @@ function formatUploadErrorMessage(error: unknown): string {
 /** 删除已上传文件，清空 v-model 并通知父组件 */
 function handleRemove(): void {
   const removedPath = props.modelValue;
-  resetUploadState();
-  emit('update:modelValue', '');
-  emit('remove', removedPath);
+  withViewTransition(() => {
+    resetUploadState();
+    emit('update:modelValue', '');
+    emit('remove', removedPath);
+  });
 }
 
 onBeforeUnmount(() => {
   const controller = abortControllerRef.value;
   abortControllerRef.value = null;
   controller?.abort();
+  transitionStyle?.remove();
+  transitionStyle = null;
 });
 </script>
 
@@ -344,8 +441,67 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 
-.hyn-upload__panel {
-  will-change: transform, opacity;
+/* 同一个外框承载全部状态：拖拽时全宽展开，上传完成后按内容收紧为紧凑文件卡片 */
+.hyn-upload__frame {
+  box-sizing: border-box;
+  border: 1.5px dashed var(--hyn-upload-border);
+  border-radius: var(--app-radius-base, 10px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--hyn-upload-accent) 8%, var(--app-surface-bg, #ffffff)) 0%,
+    color-mix(in srgb, var(--hyn-upload-accent) 2%, var(--app-surface-bg, #ffffff)) 100%
+  );
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+
+  &:not(.is-file) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 176px;
+    overflow: hidden;
+
+    &:hover {
+      border-color: var(--hyn-upload-accent);
+      box-shadow: 0 10px 24px -18px rgba(234, 88, 12, 0.6);
+    }
+  }
+
+  &.is-uploading {
+    border-color: var(--hyn-upload-accent);
+  }
+
+  &.is-failed {
+    border-color: color-mix(in srgb, var(--el-color-danger, #f56c6c) 42%, transparent);
+  }
+
+  &.is-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: fit-content;
+    min-width: min(100%, 260px);
+    max-width: 100%;
+    padding: 12px 12px 12px 14px;
+    border: 1px solid var(--app-surface-border, #e8e8e8);
+    background: var(--app-surface-bg, #ffffff);
+
+    &:hover {
+      border-color: var(--hyn-upload-border);
+      box-shadow: 0 10px 24px -18px rgba(234, 88, 12, 0.55);
+    }
+  }
+}
+
+.hyn-upload.is-disabled .hyn-upload__frame {
+  cursor: not-allowed;
+
+  &:not(.is-file) {
+    opacity: 0.62;
+  }
 }
 
 .hyn-upload__dropzone {
@@ -358,58 +514,31 @@ onBeforeUnmount(() => {
   }
 
   :deep(.el-upload-dragger) {
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
     width: 100%;
-    min-height: 176px;
-    padding: 28px 20px;
-    overflow: hidden;
-    border: 1.5px dashed var(--hyn-upload-border);
-    border-radius: var(--app-radius-base, 10px);
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--hyn-upload-accent) 8%, var(--app-surface-bg, #ffffff)) 0%,
-      color-mix(in srgb, var(--hyn-upload-accent) 2%, var(--app-surface-bg, #ffffff)) 100%
-    );
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease,
-      background-color 0.2s ease;
+    min-height: 174px;
+    padding: 24px 20px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
 
     &:hover {
-      border-color: var(--hyn-upload-accent);
-      box-shadow: 0 10px 24px -18px rgba(234, 88, 12, 0.6);
+      border-color: transparent;
     }
 
     &.is-dragover {
-      border-color: var(--hyn-upload-accent);
+      border-radius: calc(var(--app-radius-base, 10px) - 1px);
       background: color-mix(in srgb, var(--hyn-upload-accent) 12%, var(--app-surface-bg, #ffffff));
-      box-shadow:
-        0 0 0 4px color-mix(in srgb, var(--hyn-upload-accent) 14%, transparent),
-        0 14px 30px -18px rgba(234, 88, 12, 0.65);
+      box-shadow: 0 0 0 1.5px var(--hyn-upload-accent) inset;
 
       .hyn-upload__badge {
         transform: translateY(-3px) scale(1.04);
       }
     }
   }
-
-  &.is-uploading :deep(.el-upload-dragger) {
-    border-color: var(--hyn-upload-accent);
-    cursor: progress;
-  }
-
-  &.is-failed :deep(.el-upload-dragger) {
-    border-color: color-mix(in srgb, var(--el-color-danger, #f56c6c) 42%, transparent);
-  }
-}
-
-.hyn-upload.is-disabled .hyn-upload__dropzone :deep(.el-upload.is-disabled .el-upload-dragger) {
-  cursor: not-allowed;
-  opacity: 0.62;
 }
 
 .hyn-upload__body {
@@ -417,15 +546,6 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  transition:
-    opacity 0.12s ease,
-    transform 0.12s ease;
-
-  &.is-hidden {
-    pointer-events: none;
-    opacity: 0;
-    transform: scale(0.97);
-  }
 }
 
 .hyn-upload__badge {
@@ -476,22 +596,11 @@ onBeforeUnmount(() => {
   line-height: 20px;
 }
 
-/* 进度层和失败层都叠在拖拽框内部，旧内容先缩退，浮层约 90ms 后再浮入，避免叠影 */
-.hyn-upload__overlay {
-  position: absolute;
-  inset: 0;
+.hyn-upload__progress-layer {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 10px;
-  padding: 20px 28px;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--app-surface-bg, #ffffff) 90%, transparent);
-  backdrop-filter: blur(2px);
-}
-
-.hyn-upload__progress-layer {
-  align-items: stretch;
+  width: 100%;
 
   :deep(.el-progress-bar__outer) {
     background: color-mix(in srgb, var(--hyn-upload-accent) 14%, transparent);
@@ -526,6 +635,8 @@ onBeforeUnmount(() => {
 }
 
 .hyn-upload__error-layer {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 6px;
   text-align: center;
@@ -561,24 +672,6 @@ onBeforeUnmount(() => {
   margin-top: 4px;
 }
 
-.hyn-upload__file {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 12px 14px;
-  border: 1px solid var(--app-surface-border, #e8e8e8);
-  border-radius: var(--app-radius-base, 10px);
-  background: var(--app-surface-bg, #ffffff);
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
-
-  &:hover {
-    border-color: var(--hyn-upload-border);
-    box-shadow: 0 10px 24px -18px rgba(234, 88, 12, 0.55);
-  }
-}
-
 .hyn-upload__file-icon {
   display: flex;
   flex-shrink: 0;
@@ -593,8 +686,9 @@ onBeforeUnmount(() => {
 }
 
 .hyn-upload__file-info {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 320px;
 }
 
 .hyn-upload__file-name {
@@ -627,147 +721,11 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 状态切换：只动 transform 和 opacity，旧状态 120ms 先退场，新状态 280ms 快起慢停入场 */
-.hyn-upload-swap-enter-active {
-  transition:
-    opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1),
-    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.hyn-upload-swap-leave-active {
-  transition:
-    opacity 0.12s cubic-bezier(0.4, 0, 1, 1),
-    transform 0.12s cubic-bezier(0.4, 0, 1, 1);
-}
-
-.hyn-upload-swap-enter-from {
-  opacity: 0;
-  transform: translateY(6px) scale(0.985);
-}
-
-.hyn-upload-swap-leave-to {
-  opacity: 0;
-  transform: translateY(-4px) scale(0.985);
-}
-
-/* 新状态内部元素错峰 25ms 入场，首尾帧与静止态一致 */
-.hyn-upload-swap-enter-active {
-  .hyn-upload__badge,
-  .hyn-upload__file-icon {
-    animation: hyn-upload-badge-in 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
-  }
-
-  .hyn-upload__title,
-  .hyn-upload__file-info {
-    animation: hyn-upload-rise-in 0.3s cubic-bezier(0.32, 0.72, 0, 1) 25ms both;
-  }
-
-  .hyn-upload__hint,
-  .hyn-upload__file-remove {
-    animation: hyn-upload-fade-in 0.26s ease 50ms both;
-  }
-}
-
-.hyn-upload-progress-enter-active {
-  transition:
-    opacity 0.22s cubic-bezier(0.32, 0.72, 0, 1) 0.09s,
-    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1) 0.09s;
-}
-
-.hyn-upload-progress-leave-active {
-  transition:
-    opacity 0.12s cubic-bezier(0.4, 0, 1, 1),
-    transform 0.12s cubic-bezier(0.4, 0, 1, 1);
-}
-
-.hyn-upload-progress-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-.hyn-upload-progress-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
-@keyframes hyn-upload-badge-in {
-  from {
-    opacity: 0;
-    transform: scale(0.88);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes hyn-upload-rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes hyn-upload-fade-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-/* Reduce Motion：去掉位移和缩放，只保留约 150ms 的淡入淡出 */
 @media (prefers-reduced-motion: reduce) {
-  .hyn-upload__dropzone :deep(.el-upload-dragger),
+  .hyn-upload__frame,
   .hyn-upload__badge,
-  .hyn-upload__title em,
-  .hyn-upload__file {
+  .hyn-upload__title em {
     transition: none;
-  }
-
-  .hyn-upload__dropzone :deep(.el-upload-dragger.is-dragover) .hyn-upload__badge {
-    transform: none;
-  }
-
-  .hyn-upload__body {
-    transition: opacity 0.15s ease;
-
-    &.is-hidden {
-      transform: none;
-    }
-  }
-
-  .hyn-upload-swap-enter-active,
-  .hyn-upload-swap-leave-active,
-  .hyn-upload-progress-enter-active,
-  .hyn-upload-progress-leave-active {
-    transition: opacity 0.15s ease;
-  }
-
-  .hyn-upload-swap-enter-from,
-  .hyn-upload-swap-leave-to,
-  .hyn-upload-progress-enter-from,
-  .hyn-upload-progress-leave-to {
-    transform: none;
-  }
-
-  .hyn-upload-swap-enter-active {
-    .hyn-upload__badge,
-    .hyn-upload__file-icon,
-    .hyn-upload__title,
-    .hyn-upload__file-info,
-    .hyn-upload__hint,
-    .hyn-upload__file-remove {
-      animation: none;
-    }
   }
 }
 </style>

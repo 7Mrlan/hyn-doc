@@ -977,12 +977,27 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hyn-doc-shell *,
-  .hyn-doc-shell *::before,
-  .hyn-doc-shell *::after {
-    animation-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.001ms !important;
+  /* 只收束文档壳自身的位移动画；组件留白交给各自样式处理，避免把组件的 150ms 状态淡入淡出也压成瞬间切换。 */
+  .hyn-doc-shell {
+    scroll-behavior: auto;
+  }
+
+  .hyn-doc-hero,
+  .hyn-doc-section,
+  .hyn-doc-nav__item,
+  .hyn-doc-card,
+  .hyn-doc-link-card,
+  .hyn-doc-toc__item,
+  .hyn-doc-code__copy {
+    animation: none;
+    transition-duration: 0.15s;
+  }
+
+  .hyn-doc-nav__item:hover,
+  .hyn-doc-card:hover,
+  .hyn-doc-link-card:hover,
+  .hyn-doc-code__copy:hover {
+    transform: none;
   }
 }
 

@@ -2211,7 +2211,6 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
   },
   /** 上传组件文档页文案。 */
   upload: {
-    /** 上传组件文档文案：hero。 */
     hero: {
       /** 上传组件文档文案：kicker。 */
       kicker: '数据录入 / 文件上传',
@@ -2232,7 +2231,6 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
         formField: 'HynForm field'
       }
     },
-    /** 上传组件文档文案：live。 */
     live: {
       /** 上传组件文档文案：kicker。 */
       kicker: '实时示例',
@@ -2250,7 +2248,6 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
       /** 上传组件文档文案：emptyPath。 */
       emptyPath: '未上传'
     },
-    /** 上传组件文档文案：aiCopy。 */
     aiCopy: {
       /** 上传组件文档文案：kicker。 */
       kicker: 'AI 复制块',
@@ -2266,30 +2263,22 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
   :file-type="['zip', 'rar', '7z']"
   :file-size="200"
   sub-directory="plugin"
-  @success="handleUploaded"
-  @remove="handleRemoved"
+  {'@'}success="handleUploaded"
+  {'@'}remove="handleRemoved"
 />
 
 const fields = computed<HynFormField<PluginForm>[]>(() => [
   {'{'}
-    /** 上传组件文档文案：key。 */
     key: 'pluginPath',
-    /** 上传组件文档文案：label。 */
     label: t('app.plugin.field.path'),
-    /** 上传组件文档文案：prop。 */
     prop: 'pluginPath',
-    /** 上传组件文档文案：type。 */
     type: 'fileUpload',
-    /** 上传组件文档文案：fileType。 */
     fileType: ['zip', 'rar', '7z'],
-    /** 上传组件文档文案：fileSize。 */
     fileSize: 200,
-    /** 上传组件文档文案：subDirectory。 */
     subDirectory: 'plugin'
   {'}'}
 ]);`
     },
-    /** 上传组件文档文案：reference。 */
     reference: {
       /** 上传组件文档文案：kicker。 */
       kicker: '参考',
@@ -2330,15 +2319,14 @@ const fields = computed<HynFormField<PluginForm>[]>(() => [
         /** 上传组件文档文案：updateModelValue。 */
         updateModelValue: '上传成功写回持久化路径，删除后写回空字符串。',
         /** 上传组件文档文案：success。 */
-        success: '上传成功事件，回传 { fileName, storedPath, url }，用于同步业务记录或刷新列表。',
+        success: "上传成功事件，回传 {'{'}fileName, storedPath, url{'}'}，用于同步业务记录或刷新列表。",
         /** 上传组件文档文案：remove。 */
         remove: '删除已上传文件时触发，回传被删除的持久化路径。',
         /** 上传组件文档文案：uploadFile。 */
         uploadFile:
-          '运行时宿主服务：接收 { file, query, onProgress, signal }，返回 { fileName, url }；取消时需响应 AbortSignal 并拒绝 Promise。'
+          "运行时宿主服务：接收 {'{'}file, query, onProgress, signal{'}'}，返回 {'{'}fileName, url{'}'}；取消时需响应 AbortSignal 并拒绝 Promise。"
       }
     },
-    /** 上传组件文档文案：rules。 */
     rules: {
       /** 上传组件文档文案：kicker。 */
       kicker: '规则',
@@ -2373,7 +2361,6 @@ const fields = computed<HynFormField<PluginForm>[]>(() => [
         globalHeaders: '不要在页面直接拼接口地址和鉴权头，统一在宿主运行时 `uploadFile` 中实现。'
       }
     },
-    /** 上传组件文档文案：acceptance。 */
     acceptance: {
       /** 上传组件文档文案：kicker。 */
       kicker: '验收',

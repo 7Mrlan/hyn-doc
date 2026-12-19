@@ -2363,7 +2363,6 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
   },
   /** 上传组件文档页文案。 */
   upload: {
-    /** 上传组件文档文案：hero。 */
     hero: {
       /** 上传组件文档文案：kicker。 */
       kicker: 'Data Entry / File Upload',
@@ -2384,7 +2383,6 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
         formField: 'HynForm field'
       }
     },
-    /** 上传组件文档文案：live。 */
     live: {
       /** 上传组件文档文案：kicker。 */
       kicker: 'Live Demo',
@@ -2402,7 +2400,6 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
       /** 上传组件文档文案：emptyPath。 */
       emptyPath: 'Not uploaded'
     },
-    /** 上传组件文档文案：aiCopy。 */
     aiCopy: {
       /** 上传组件文档文案：kicker。 */
       kicker: 'AI Copy Block',
@@ -2418,30 +2415,22 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
   :file-type="['zip', 'rar', '7z']"
   :file-size="200"
   sub-directory="plugin"
-  @success="handleUploaded"
-  @remove="handleRemoved"
+  {'@'}success="handleUploaded"
+  {'@'}remove="handleRemoved"
 />
 
 const fields = computed<HynFormField<PluginForm>[]>(() => [
   {'{'}
-    /** 上传组件文档文案：key。 */
     key: 'pluginPath',
-    /** 上传组件文档文案：label。 */
     label: t('app.plugin.field.path'),
-    /** 上传组件文档文案：prop。 */
     prop: 'pluginPath',
-    /** 上传组件文档文案：type。 */
     type: 'fileUpload',
-    /** 上传组件文档文案：fileType。 */
     fileType: ['zip', 'rar', '7z'],
-    /** 上传组件文档文案：fileSize。 */
     fileSize: 200,
-    /** 上传组件文档文案：subDirectory。 */
     subDirectory: 'plugin'
   {'}'}
 ]);`
     },
-    /** 上传组件文档文案：reference。 */
     reference: {
       /** 上传组件文档文案：kicker。 */
       kicker: 'Reference',
@@ -2482,15 +2471,14 @@ const fields = computed<HynFormField<PluginForm>[]>(() => [
         /** 上传组件文档文案：updateModelValue。 */
         updateModelValue: 'Emits the persisted path after a successful upload and an empty string after removal.',
         /** 上传组件文档文案：success。 */
-        success: 'Emitted after upload success with { fileName, storedPath, url } for syncing records or refreshing lists.',
+        success: "Emitted after upload success with {'{'}fileName, storedPath, url{'}'} for syncing records or refreshing lists.",
         /** 上传组件文档文案：remove。 */
         remove: 'Emitted when an uploaded file is removed, carrying the removed persisted path.',
         /** 上传组件文档文案：uploadFile。 */
         uploadFile:
-          'Runtime host service: receives { file, query, onProgress, signal } and returns { fileName, url }; cancellation must react to AbortSignal and reject the Promise.'
+          "Runtime host service: receives {'{'}file, query, onProgress, signal{'}'} and returns {'{'}fileName, url{'}'}; cancellation must react to AbortSignal and reject the Promise."
       }
     },
-    /** 上传组件文档文案：rules。 */
     rules: {
       /** 上传组件文档文案：kicker。 */
       kicker: 'Rules',
@@ -2525,7 +2513,6 @@ const fields = computed<HynFormField<PluginForm>[]>(() => [
         globalHeaders: 'Do not assemble endpoint URLs and auth headers in pages; implement them once in the host runtime `uploadFile`.'
       }
     },
-    /** 上传组件文档文案：acceptance。 */
     acceptance: {
       /** 上传组件文档文案：kicker。 */
       kicker: 'Acceptance',

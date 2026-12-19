@@ -75,6 +75,15 @@ export const hynComponentDocEntries: HynComponentDocEntry[] = [
     status: 'stable'
   },
   {
+    slug: 'upload',
+    kind: 'component',
+    titleKey: 'hynDocs.catalog.title.upload',
+    captionKey: 'hynDocs.catalog.caption.upload',
+    categoryKey: 'hynDocs.catalog.category.dataEntry',
+    order: 23,
+    status: 'stable'
+  },
+  {
     slug: 'tree-select',
     kind: 'component',
     titleKey: 'hynDocs.catalog.title.treeSelect',

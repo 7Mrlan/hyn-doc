@@ -65,6 +65,8 @@ export default {
       form: 'HynForm',
       treeSelect: 'HynTreeSelect',
       deptSelect: 'HynDeptSelect',
+      /** 上传组件目录展示名。 */
+      upload: 'HynUpload',
       dialog: 'HynDialog',
       cronExpression: 'HynCronExpression',
       tableDialog: 'HynTableDialog',
@@ -88,6 +90,8 @@ export default {
         'Generic tree select field with hierarchy mode, virtual flat mode, local search, and independent selection',
       deptSelect:
         'Department selector for HynForm and HynDialog fields, with single-select, multi-select, and virtual flat modes',
+      /** 上传组件目录说明。 */
+      upload: 'Single-file upload with drag and drop, cancel, inline retry, and an uploaded file card',
       dialog: 'Default entry for create, edit, and detail dialogs, backed by el-dialog',
       cronExpression: 'Quartz Cron expression field with lightweight inline input and lazy-loaded builder/parser logic',
       tableDialog:
@@ -2354,6 +2358,197 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
           '`flatten: true` uses a virtual flat dropdown. Enabling `linkage` immediately cascades selected parents; disabling it preserves actual checked keys. Neither transition resets expansion state.',
         disabled: 'Disabled departments are filtered by default without mutating the shared tree cache.',
         i18n: 'Labels and placeholders still come from page or docs i18n keys; backend department names remain raw business data.'
+      }
+    }
+  },
+  /** 上传组件文档页文案。 */
+  upload: {
+    /** 上传组件文档文案：hero。 */
+    hero: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: 'Data Entry / File Upload',
+      /** 上传组件文档文案：title。 */
+      title: 'HynUpload',
+      /** 上传组件文档文案：description。 */
+      description:
+        'HynUpload unifies single plugin package or business file upload, display, and removal: drag or click to choose a file, watch progress with cancel, and retry inline after a failure. In configured forms, a `fileUpload` field uses it automatically when `limit` is omitted or 1, while multi-file attachments keep the host `FileUpload`.',
+      /** 上传组件文档文案：pills。 */
+      pills: {
+        /** 上传组件文档文案：singleFile。 */
+        singleFile: 'Single file',
+        /** 上传组件文档文案：dragDrop。 */
+        dragDrop: 'Drag and drop',
+        /** 上传组件文档文案：retry。 */
+        retry: 'Cancel / retry',
+        /** 上传组件文档文案：formField。 */
+        formField: 'HynForm field'
+      }
+    },
+    /** 上传组件文档文案：live。 */
+    live: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: 'Live Demo',
+      /** 上传组件文档文案：title。 */
+      title: 'Drag upload, cancel, and retry',
+      /** 上传组件文档文案：description。 */
+      description:
+        'The docs site simulates transport through the runtime `uploadFile` without contacting a real server. Turn on “Simulate upload failure” and submit a file to see the failure layer, retry, and choose-another actions; cancel is available while uploading; `v-model` stores only the persisted path after success.',
+      /** 上传组件文档文案：simulateError。 */
+      simulateError: 'Simulate upload failure',
+      /** 上传组件文档文案：simulatedError。 */
+      simulatedError: 'Demo: the server rejected this upload',
+      /** 上传组件文档文案：pathLabel。 */
+      pathLabel: 'v-model persisted path',
+      /** 上传组件文档文案：emptyPath。 */
+      emptyPath: 'Not uploaded'
+    },
+    /** 上传组件文档文案：aiCopy。 */
+    aiCopy: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: 'AI Copy Block',
+      /** 上传组件文档文案：title。 */
+      title: 'Component and form usage',
+      /** 上传组件文档文案：description。 */
+      description: 'Use the component directly, or configure single-file upload through the `fileUpload` field in HynDialog / HynForm.',
+      /** 上传组件文档文案：codeTitle。 */
+      codeTitle: 'HynUpload and fileUpload field',
+      /** 上传组件文档文案：code。 */
+      code: `<hyn-upload
+  v-model="form.pluginPath"
+  :file-type="['zip', 'rar', '7z']"
+  :file-size="200"
+  sub-directory="plugin"
+  @success="handleUploaded"
+  @remove="handleRemoved"
+/>
+
+const fields = computed<HynFormField<PluginForm>[]>(() => [
+  {'{'}
+    /** 上传组件文档文案：key。 */
+    key: 'pluginPath',
+    /** 上传组件文档文案：label。 */
+    label: t('app.plugin.field.path'),
+    /** 上传组件文档文案：prop。 */
+    prop: 'pluginPath',
+    /** 上传组件文档文案：type。 */
+    type: 'fileUpload',
+    /** 上传组件文档文案：fileType。 */
+    fileType: ['zip', 'rar', '7z'],
+    /** 上传组件文档文案：fileSize。 */
+    fileSize: 200,
+    /** 上传组件文档文案：subDirectory。 */
+    subDirectory: 'plugin'
+  {'}'}
+]);`
+    },
+    /** 上传组件文档文案：reference。 */
+    reference: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: 'Reference',
+      /** 上传组件文档文案：title。 */
+      title: 'Props / Events / Host contract',
+      /** 上传组件文档文案：description。 */
+      description:
+        'The component stores only one persisted path. Transport is injected through the runtime `uploadFile`; the host owns headers, endpoint, progress callbacks, and cancellation.',
+      /** 上传组件文档文案：aria。 */
+      aria: 'HynUpload API',
+      /** 上传组件文档文案：columns。 */
+      columns: {
+        /** 上传组件文档文案：field。 */
+        field: 'Field',
+        /** 上传组件文档文案：type。 */
+        type: 'Type',
+        /** 上传组件文档文案：description。 */
+        description: 'Description'
+      },
+      /** 上传组件文档文案：rows。 */
+      rows: {
+        /** 上传组件文档文案：modelValue。 */
+        modelValue: 'Persisted path of the uploaded file; an empty string means not uploaded. Only a single string is bound.',
+        /** 上传组件文档文案：fileType。 */
+        fileType: 'Allowed file extensions; an empty array allows all formats. Also drives the native accept attribute and pre-upload validation.',
+        /** 上传组件文档文案：fileSize。 */
+        fileSize: 'Single-file size limit in MB; 0 means unlimited.',
+        /** 上传组件文档文案：subDirectory。 */
+        subDirectory: 'Subdirectory query parameter; the explicit prop wins over the same key in uploadExtraData.',
+        /** 上传组件文档文案：tip。 */
+        tip: 'Custom hint text; overrides the hint generated from file type and size.',
+        /** 上传组件文档文案：showTip。 */
+        showTip: 'Whether to show the hint below the dropzone; defaults to true.',
+        /** 上传组件文档文案：disabled。 */
+        disabled: 'Disables upload interactions, shows only the uploaded file card, and hides the remove button.',
+        /** 上传组件文档文案：uploadExtraData。 */
+        uploadExtraData: 'Extra upload query parameters; values are stringified and passed together with subDirectory to runtime uploadFile.',
+        /** 上传组件文档文案：updateModelValue。 */
+        updateModelValue: 'Emits the persisted path after a successful upload and an empty string after removal.',
+        /** 上传组件文档文案：success。 */
+        success: 'Emitted after upload success with { fileName, storedPath, url } for syncing records or refreshing lists.',
+        /** 上传组件文档文案：remove。 */
+        remove: 'Emitted when an uploaded file is removed, carrying the removed persisted path.',
+        /** 上传组件文档文案：uploadFile。 */
+        uploadFile:
+          'Runtime host service: receives { file, query, onProgress, signal } and returns { fileName, url }; cancellation must react to AbortSignal and reject the Promise.'
+      }
+    },
+    /** 上传组件文档文案：rules。 */
+    rules: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: 'Rules',
+      /** 上传组件文档文案：title。 */
+      title: 'Boundaries',
+      /** 上传组件文档文案：description。 */
+      description: 'HynUpload is a single-file upload component, not a plugin management page or a multi-file attachment list.',
+      /** 上传组件文档文案：doTag。 */
+      doTag: 'Do',
+      /** 上传组件文档文案：dontTag。 */
+      dontTag: 'Don’t',
+      /** 上传组件文档文案：doItems。 */
+      doItems: {
+        /** 上传组件文档文案：singleFile。 */
+        singleFile: 'Use `HynUpload` / `<hyn-upload>` for uploading, displaying, and removing a single plugin package or business file.',
+        /** 上传组件文档文案：pluginConfig。 */
+        pluginConfig: 'For plugin packages, configure fileType as zip/rar/7z together with fileSize and subDirectory as needed.',
+        /** 上传组件文档文案：formField。 */
+        formField: "Keep `type: 'fileUpload'` in configured forms; single-file fields (limit omitted or 1) render HynUpload automatically.",
+        /** 上传组件文档文案：events。 */
+        events: 'Listen to `success` and `remove` when business records or lists need syncing; do not read internal component state.'
+      },
+      /** 上传组件文档文案：dontItems。 */
+      dontItems: {
+        /** 上传组件文档文案：multiFile。 */
+        multiFile: 'Do not force multi-file attachments into HynUpload; use a `fileUpload` field with `limit > 1` or FileUpload.',
+        /** 上传组件文档文案：manualRequest。 */
+        manualRequest: 'Do not hand-write `el-upload`, progress, cancel, and retry logic again in business pages.',
+        /** 上传组件文档文案：metadata。 */
+        metadata: 'Do not add plugin name, version, or description metadata as component props; keep them in business APIs and form fields.',
+        /** 上传组件文档文案：globalHeaders。 */
+        globalHeaders: 'Do not assemble endpoint URLs and auth headers in pages; implement them once in the host runtime `uploadFile`.'
+      }
+    },
+    /** 上传组件文档文案：acceptance。 */
+    acceptance: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: 'Acceptance',
+      /** 上传组件文档文案：title。 */
+      title: 'Checklist',
+      /** 上传组件文档文案：description。 */
+      description: 'Check these behaviors when changing the upload component, HynForm single-file rendering, or the docs host.',
+      /** 上传组件文档文案：items。 */
+      items: {
+        /** 上传组件文档文案：upload。 */
+        upload: 'Drag and click both choose a file; progress appears while uploading; after success the dropzone collapses into the file card.',
+        /** 上传组件文档文案：cancel。 */
+        cancel: 'Cancelling during upload aborts the request and returns to the initial dropzone without an error toast.',
+        /** 上传组件文档文案：error。 */
+        error: 'Failures show the reason and retry action inside the dropzone instead of relying only on a global toast.',
+        /** 上传组件文档文案：retry。 */
+        retry: 'Retry reuses the original file; choose-another clears the failure state and returns to the dropzone.',
+        /** 上传组件文档文案：remove。 */
+        remove: 'Removing a file writes an empty string to v-model and brings the dropzone back.',
+        /** 上传组件文档文案：disabled。 */
+        disabled: 'Disabled mode shows only the file card and hides removal; the dropzone is not interactive.',
+        /** 上传组件文档文案：reduceMotion。 */
+        reduceMotion: 'With Reduce Motion enabled, movement and scaling are removed while an about 150ms fade remains; first and last frames match resting states.'
       }
     }
   },

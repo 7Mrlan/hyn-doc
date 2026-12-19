@@ -377,16 +377,29 @@ export interface HynFormImageUploadField<TModel extends object> extends HynFormM
   uploadExtraData?: UploadExtraData;
 }
 
-/** 文件上传字段配置。 */
+/**
+ * 文件上传字段配置。
+ *
+ * @remarks
+ * `limit` 未传或为 1 时由 `HynUpload` 渲染单文件上传；`limit` 大于 1 时保留多文件宿主上传组件。
+ */
 export interface HynFormFileUploadField<TModel extends object> extends HynFormModelField<TModel> {
   /** 字段类型固定为文件上传。 */
   type: 'fileUpload';
-  /** 最大上传数量。 */
+  /** 最大上传数量；不传或为 1 时走 HynUpload 单文件模式。 */
   limit?: number;
   /** 单文件大小上限，单位 MB。 */
   fileSize?: number;
   /** 允许的文件后缀。 */
   fileType?: string[];
+  /** 上传接口的子目录参数，仅单文件 HynUpload 模式生效。 */
+  subDirectory?: string;
+  /** 自定义提示文案，仅单文件 HynUpload 模式生效。 */
+  tip?: string;
+  /** 是否显示提示文案，仅单文件 HynUpload 模式生效。 */
+  showTip?: boolean;
+  /** 上传附加查询参数，仅单文件 HynUpload 模式生效。 */
+  uploadExtraData?: UploadExtraData;
 }
 
 /** 仅选择本地文件的字段配置。 */

@@ -16,6 +16,8 @@ const docPageLoaders = {
   table: () => import('@/docs/pages/table.vue'),
   'table-dialog': () => import('@/docs/pages/table-dialog.vue'),
   'tree-select': () => import('@/docs/pages/tree-select.vue'),
+  /** 上传组件文档页。 */
+  upload: () => import('@/docs/pages/upload.vue'),
   'virtual-table': () => import('@/docs/pages/virtual-table.vue'),
   'virtual-tree-table': () => import('@/docs/pages/virtual-tree-table.vue')
 } as const;

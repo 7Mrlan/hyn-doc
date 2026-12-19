@@ -98,6 +98,49 @@ hynForm: {
       singleFileOnly: 'Only one file can be selected'
     }
   },
+/** 上传组件拖拽、进度、失败与文件卡片文案。 */
+hynUpload: {
+    /** Leading text of the dropzone title, joined with chooseFile. */
+    dragText: 'Drop the file here, or',
+    /** Clickable action text inside the dropzone title. */
+    chooseFile: 'click to select',
+    /** Separator used when listing allowed file extensions. */
+    fileTypeSeparator: ', ',
+    /** Tip shown when only allowed file types are configured. */
+    typeTip: 'Only {types} files are allowed.',
+    /** Tip shown when only a size limit is configured. */
+    sizeTip: 'File size must not exceed {size} MB.',
+    /** Tip shown when both file types and a size limit are configured. */
+    typeAndSizeTip: 'Only {types} files are allowed, up to {size} MB each.',
+    /** Completed status on the uploaded file card. */
+    uploaded: 'Uploaded',
+    /** Title of the progress overlay while uploading. */
+    uploading: 'Uploading…',
+    /** Accessible label for the remove button on the file card. */
+    remove: 'Remove file',
+    /** Action to cancel the in-flight upload request. */
+    cancel: 'Cancel upload',
+    /** Action to retry with the same failed file. */
+    retry: 'Retry',
+    /** Action to discard the failed file and return to the dropzone. */
+    reselect: 'Choose another',
+    /** Title of the inline failure overlay. */
+    errorTitle: 'Upload failed',
+    /** Message when a network error prevents the request from completing. */
+    networkError: 'Network error. The upload did not complete. Check your connection and retry.',
+    /** Fallback message for non-2xx responses without a backend message. */
+    httpError: 'Upload failed (HTTP {status})',
+    /** Message when the upload response cannot be parsed. */
+    invalidResponse: 'Unable to parse the upload response',
+    /** Validation message when the file extension is not allowed. */
+    invalidType: 'Invalid file format. Please upload {types} files.',
+    /** Validation message when the file name contains an English comma. */
+    invalidName: 'Invalid file name. English commas are not allowed.',
+    /** Validation message when the file exceeds the configured size limit. */
+    invalidSize: 'Upload file size cannot exceed {size} MB.',
+    /** Fallback message when the upload returns a failed business code without msg. */
+    failed: 'File upload failed'
+  },
 /** 树形选择器搜索与父子联动状态文案。 */
 hynTreeSelect: {
     /** 树本地搜索支持节点名称和编号。 */

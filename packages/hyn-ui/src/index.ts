@@ -7,6 +7,7 @@ export { default as HynRemoteSelect } from './HynRemoteSelect/index.vue';
 export { default as HynTable } from './HynTable/index.vue';
 export { default as HynTableDialog } from './HynTableDialog/index.vue';
 export { default as HynTreeSelect } from './HynTreeSelect/index.vue';
+export { default as HynUpload } from './HynUpload/index.vue';
 export { default as HynVirtualTable } from './HynVirtualTable/index.vue';
 export { default as HynVirtualTreeTable } from './HynVirtualTreeTable/index.vue';
 export * from './runtime';

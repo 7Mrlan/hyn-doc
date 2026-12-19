@@ -48,7 +48,7 @@ import enUSComponents from '@7mrlan/hyn-ui/locales/en_US';
 import { configureHynRuntime } from '@7mrlan/hyn-ui/runtime';
 ```
 
-`styles` 包含 HYN 表单、弹窗、表格弹窗布局和所需 CSS 变量。`locales/*` 完整提供 `common`、`quartzCron`、`app.common`、`app.hynForm`、`app.hynTreeSelect`、`app.table` 命名空间；业务页面自己的字段名称仍由宿主提供。独立文档站完整接入示例见 `apps/docs/src/i18n.ts` 与 `apps/docs/src/runtime/hynRuntime.ts`。组件包发布到其他 npm 仓库时可调整 `publishConfig.registry`，静态文档部署与包发布互不依赖。
+`styles` 包含 HYN 表单、弹窗、表格弹窗布局和所需 CSS 变量。`locales/*` 完整提供 `common`、`quartzCron`、`app.common`、`app.hynForm`、`app.hynUpload`、`app.hynTreeSelect`、`app.table` 命名空间；业务页面自己的字段名称仍由宿主提供。`runtime.uploadFile` 是 `HynUpload` 与单文件 `fileUpload` 表单字段的宿主上传适配：接收 `{ file, query, onProgress, signal }` 并返回 `{ fileName, url }`，取消时响应 `AbortSignal` 拒绝 Promise；文档站的定时模拟实现见 `apps/docs/src/runtime/hynRuntime.ts`。独立文档站完整接入示例见 `apps/docs/src/i18n.ts` 与 `apps/docs/src/runtime/hynRuntime.ts`。组件包发布到其他 npm 仓库时可调整 `publishConfig.registry`，静态文档部署与包发布互不依赖。
 
 ## 浏览器验收
 

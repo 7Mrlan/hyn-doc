@@ -32,6 +32,7 @@ declare module 'vue' {
     HynTable: typeof import('./../../../packages/hyn-ui/src/HynTable/index.vue')['default']
     HynTableDialog: typeof import('./../../../packages/hyn-ui/src/HynTableDialog/index.vue')['default']
     HynTreeSelect: typeof import('./../../../packages/hyn-ui/src/HynTreeSelect/index.vue')['default']
+    HynUpload: typeof import('./../../../packages/hyn-ui/src/HynUpload/index.vue')['default']
     HynVirtualTable: typeof import('./../../../packages/hyn-ui/src/HynVirtualTable/index.vue')['default']
     HynVirtualTreeTable: typeof import('./../../../packages/hyn-ui/src/HynVirtualTreeTable/index.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

@@ -14,6 +14,26 @@ export interface HynModalService {
   msgSuccess: (message: string) => void;
 }
 
+/** HynUpload 调用宿主上传服务时的请求参数。 */
+export interface HynUploadRequestOptions {
+  /** 待上传文件。 */
+  file: File;
+  /** 上传附加 query，包含 subDirectory 和业务扩展参数。 */
+  query: Record<string, string>;
+  /** 传输进度回调，取值 0-100。 */
+  onProgress: (percent: number) => void;
+  /** 取消信号，触发后宿主应中止请求并拒绝 Promise。 */
+  signal: AbortSignal;
+}
+
+/** 宿主上传服务返回的持久化结果。 */
+export interface HynUploadResponse {
+  /** 后端持久化的文件路径或文件名。 */
+  fileName?: string;
+  /** 文件访问地址，fileName 缺失时作为兼容路径。 */
+  url?: string;
+}
+
 export interface HynHostComponents {
   editor: Component;
   fileUpload: Component;
@@ -29,6 +49,8 @@ export interface HynRuntime {
   modal: HynModalService;
   loadDeptTree: () => Promise<HynDeptTreeNode[]>;
   hostComponents: HynHostComponents;
+  /** 宿主上传服务：HynUpload 和单文件 fileUpload 字段通过它执行传输、汇报进度和响应取消。 */
+  uploadFile: (options: HynUploadRequestOptions) => Promise<HynUploadResponse>;
 }
 
 const hynRuntimeKey = Symbol('hyn-runtime');

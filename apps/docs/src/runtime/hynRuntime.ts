@@ -36,6 +36,38 @@ export const createDocsHynRuntime = (): HynRuntime => {
       fileUpload: ElInput,
       iconSelect: ElInput,
       imageUpload: ElInput
-    }
+    },
+    // 文档站没有后端，用定时进度模拟上传；支持 abort 取消和 query.simulateError 演示失败态。
+    uploadFile: ({ file, query, onProgress, signal }) =>
+      new Promise((resolve, reject) => {
+        let percent = 0;
+        let timer = 0;
+        const cleanup = (): void => {
+          window.clearInterval(timer);
+          signal.removeEventListener('abort', handleAbort);
+        };
+        const handleAbort = (): void => {
+          cleanup();
+          reject(new DOMException('Upload cancelled', 'AbortError'));
+        };
+        if (signal.aborted) {
+          handleAbort();
+          return;
+        }
+        signal.addEventListener('abort', handleAbort);
+        timer = window.setInterval(() => {
+          percent = Math.min(100, percent + 12);
+          onProgress(percent);
+          if (percent < 100) {
+            return;
+          }
+          cleanup();
+          if (query.simulateError === 'true') {
+            reject(new Error(i18n.global.t('hynDocs.upload.live.simulatedError')));
+            return;
+          }
+          resolve({ fileName: `plugins/${Date.now()}_${file.name}`, url: `/uploads/${file.name}` });
+        }, 90);
+      })
   };
 };

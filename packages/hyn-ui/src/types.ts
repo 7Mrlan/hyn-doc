@@ -12,5 +12,6 @@ export * from './HynForm/types';
 export * from './HynTable/types';
 export * from './HynTableDialog/types';
 export * from './HynTreeSelect/types';
+export * from './HynUpload/types';
 export * from './HynVirtualTable/types';
 export * from './HynVirtualTreeTable/types';

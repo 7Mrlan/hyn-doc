@@ -65,6 +65,8 @@ export default {
       form: 'HynForm',
       treeSelect: 'HynTreeSelect',
       deptSelect: 'HynDeptSelect',
+      /** 上传组件目录展示名。 */
+      upload: 'HynUpload',
       dialog: 'HynDialog',
       cronExpression: 'HynCronExpression',
       tableDialog: 'HynTableDialog',
@@ -86,6 +88,8 @@ export default {
       form: '项目标准表单协议，统一 label、字段栅格、控件宽度和内部对齐',
       treeSelect: '通用树选择字段，支持层级树、虚拟平铺、本地搜索和父子独立选择',
       deptSelect: '用于 HynForm 和 HynDialog 字段的部门选择器，支持单选、多选和虚拟平铺模式',
+      /** 上传组件目录说明。 */
+      upload: '单文件上传组件，支持拖拽、进度取消、失败重试和已上传文件卡片',
       dialog: '普通新增、编辑、详情弹窗默认入口，底层复用 el-dialog',
       cronExpression: 'Quartz Cron 表达式字段组件，表单内轻量输入，生成器和解析库按需加载',
       tableDialog: '筛选、批量操作、表格和分页组成的日志、审计或授权弹窗',
@@ -2202,6 +2206,197 @@ const userTableColumns: HynVirtualTableColumn<UserVO>[] = [
           '`flatten: true` 使用虚拟平铺下拉；默认树形模式使用 Tree V2。开启 `linkage` 会让已选父节点立即级联后代，关闭时保留真实勾选集合；两种切换都不改变展开状态。',
         disabled: '默认过滤禁用部门，且不会污染共享部门树缓存。',
         i18n: 'label 和 placeholder 仍来自页面或文档 i18n key；后端部门名继续作为业务数据原样展示。'
+      }
+    }
+  },
+  /** 上传组件文档页文案。 */
+  upload: {
+    /** 上传组件文档文案：hero。 */
+    hero: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: '数据录入 / 文件上传',
+      /** 上传组件文档文案：title。 */
+      title: 'HynUpload',
+      /** 上传组件文档文案：description。 */
+      description:
+        'HynUpload 统一单个插件包或业务文件的上传、回显和删除：拖拽或点击选择文件，上传中显示进度并可取消，失败时在框内展示原因并提供重试；配置化表单里 `fileUpload` 字段在 `limit` 未传或为 1 时自动使用它，多文件附件继续走宿主 `FileUpload`。',
+      /** 上传组件文档文案：pills。 */
+      pills: {
+        /** 上传组件文档文案：singleFile。 */
+        singleFile: '单文件',
+        /** 上传组件文档文案：dragDrop。 */
+        dragDrop: '拖拽上传',
+        /** 上传组件文档文案：retry。 */
+        retry: '取消 / 重试',
+        /** 上传组件文档文案：formField。 */
+        formField: 'HynForm field'
+      }
+    },
+    /** 上传组件文档文案：live。 */
+    live: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: '实时示例',
+      /** 上传组件文档文案：title。 */
+      title: '拖拽上传、取消与失败重试',
+      /** 上传组件文档文案：description。 */
+      description:
+        '文档站通过运行时 `uploadFile` 模拟传输，不请求真实服务器。打开“模拟上传失败”开关后提交文件，可以看到失败层、重试和重新选择；上传过程中可点击取消；上传完成后 `v-model` 只保存持久化路径。',
+      /** 上传组件文档文案：simulateError。 */
+      simulateError: '模拟上传失败',
+      /** 上传组件文档文案：simulatedError。 */
+      simulatedError: '演示：服务端拒绝了本次上传',
+      /** 上传组件文档文案：pathLabel。 */
+      pathLabel: 'v-model 持久化路径',
+      /** 上传组件文档文案：emptyPath。 */
+      emptyPath: '未上传'
+    },
+    /** 上传组件文档文案：aiCopy。 */
+    aiCopy: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: 'AI 复制块',
+      /** 上传组件文档文案：title。 */
+      title: '组件与表单写法',
+      /** 上传组件文档文案：description。 */
+      description: '直接使用组件，或在 HynDialog / HynForm 的 `fileUpload` 字段里配置单文件上传。',
+      /** 上传组件文档文案：codeTitle。 */
+      codeTitle: 'HynUpload 与 fileUpload 字段',
+      /** 上传组件文档文案：code。 */
+      code: `<hyn-upload
+  v-model="form.pluginPath"
+  :file-type="['zip', 'rar', '7z']"
+  :file-size="200"
+  sub-directory="plugin"
+  @success="handleUploaded"
+  @remove="handleRemoved"
+/>
+
+const fields = computed<HynFormField<PluginForm>[]>(() => [
+  {'{'}
+    /** 上传组件文档文案：key。 */
+    key: 'pluginPath',
+    /** 上传组件文档文案：label。 */
+    label: t('app.plugin.field.path'),
+    /** 上传组件文档文案：prop。 */
+    prop: 'pluginPath',
+    /** 上传组件文档文案：type。 */
+    type: 'fileUpload',
+    /** 上传组件文档文案：fileType。 */
+    fileType: ['zip', 'rar', '7z'],
+    /** 上传组件文档文案：fileSize。 */
+    fileSize: 200,
+    /** 上传组件文档文案：subDirectory。 */
+    subDirectory: 'plugin'
+  {'}'}
+]);`
+    },
+    /** 上传组件文档文案：reference。 */
+    reference: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: '参考',
+      /** 上传组件文档文案：title。 */
+      title: 'Props / Events / 宿主契约',
+      /** 上传组件文档文案：description。 */
+      description:
+        '组件只承载单个文件的持久化路径；传输通过运行时 `uploadFile` 注入，宿主负责请求头、接口地址、进度回调和取消信号。',
+      /** 上传组件文档文案：aria。 */
+      aria: 'HynUpload API',
+      /** 上传组件文档文案：columns。 */
+      columns: {
+        /** 上传组件文档文案：field。 */
+        field: '字段',
+        /** 上传组件文档文案：type。 */
+        type: '类型',
+        /** 上传组件文档文案：description。 */
+        description: '说明'
+      },
+      /** 上传组件文档文案：rows。 */
+      rows: {
+        /** 上传组件文档文案：modelValue。 */
+        modelValue: '已上传文件的持久化路径，空字符串表示未上传；组件只绑定单个字符串。',
+        /** 上传组件文档文案：fileType。 */
+        fileType: '允许的文件后缀数组，空数组表示不限制格式；同时决定原生选择器的 accept 和上传前校验。',
+        /** 上传组件文档文案：fileSize。 */
+        fileSize: '单个文件大小上限，单位 MB；0 表示不限制。',
+        /** 上传组件文档文案：subDirectory。 */
+        subDirectory: '上传 query 中的子目录参数，显式 prop 优先于 uploadExtraData 里的同名键。',
+        /** 上传组件文档文案：tip。 */
+        tip: '自定义提示文案；传入后覆盖按格式和大小自动拼接的提示。',
+        /** 上传组件文档文案：showTip。 */
+        showTip: '是否显示拖拽区下方提示，默认 true。',
+        /** 上传组件文档文案：disabled。 */
+        disabled: '禁用上传交互，仅展示已上传文件卡片且隐藏删除按钮。',
+        /** 上传组件文档文案：uploadExtraData。 */
+        uploadExtraData: '附加上传 query 参数，统一转成字符串后与 subDirectory 一起交给运行时 uploadFile。',
+        /** 上传组件文档文案：updateModelValue。 */
+        updateModelValue: '上传成功写回持久化路径，删除后写回空字符串。',
+        /** 上传组件文档文案：success。 */
+        success: '上传成功事件，回传 { fileName, storedPath, url }，用于同步业务记录或刷新列表。',
+        /** 上传组件文档文案：remove。 */
+        remove: '删除已上传文件时触发，回传被删除的持久化路径。',
+        /** 上传组件文档文案：uploadFile。 */
+        uploadFile:
+          '运行时宿主服务：接收 { file, query, onProgress, signal }，返回 { fileName, url }；取消时需响应 AbortSignal 并拒绝 Promise。'
+      }
+    },
+    /** 上传组件文档文案：rules。 */
+    rules: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: '规则',
+      /** 上传组件文档文案：title。 */
+      title: '使用边界',
+      /** 上传组件文档文案：description。 */
+      description: 'HynUpload 是单文件上传组件，不是插件管理页，也不是多文件附件列表。',
+      /** 上传组件文档文案：doTag。 */
+      doTag: 'Do',
+      /** 上传组件文档文案：dontTag。 */
+      dontTag: 'Don’t',
+      /** 上传组件文档文案：doItems。 */
+      doItems: {
+        /** 上传组件文档文案：singleFile。 */
+        singleFile: '单个插件包或业务文件的上传、回显和删除使用 `HynUpload` / `<hyn-upload>`。',
+        /** 上传组件文档文案：pluginConfig。 */
+        pluginConfig: '插件包按场景配置 fileType 为 zip/rar/7z，同时设置 fileSize 和 subDirectory。',
+        /** 上传组件文档文案：formField。 */
+        formField: "配置化表单继续用 `type: 'fileUpload'`；单文件（`limit` 未传或为 1）会自动渲染 HynUpload。",
+        /** 上传组件文档文案：events。 */
+        events: '需要同步业务记录或刷新列表时监听 `success` 和 `remove`，不要读取组件内部状态。'
+      },
+      /** 上传组件文档文案：dontItems。 */
+      dontItems: {
+        /** 上传组件文档文案：multiFile。 */
+        multiFile: '多文件附件列表不要塞进 HynUpload，使用 `limit > 1` 的 `fileUpload` 字段或 FileUpload。',
+        /** 上传组件文档文案：manualRequest。 */
+        manualRequest: '不要在业务页重复手写 `el-upload`、进度条、取消和重试逻辑。',
+        /** 上传组件文档文案：metadata。 */
+        metadata: '插件名称、版本、说明等业务元数据不要作为组件 props 塞入，由业务接口和表单字段承载。',
+        /** 上传组件文档文案：globalHeaders。 */
+        globalHeaders: '不要在页面直接拼接口地址和鉴权头，统一在宿主运行时 `uploadFile` 中实现。'
+      }
+    },
+    /** 上传组件文档文案：acceptance。 */
+    acceptance: {
+      /** 上传组件文档文案：kicker。 */
+      kicker: '验收',
+      /** 上传组件文档文案：title。 */
+      title: '验证清单',
+      /** 上传组件文档文案：description。 */
+      description: '修改上传组件、HynForm 单文件渲染或文档宿主时检查这些行为。',
+      /** 上传组件文档文案：items。 */
+      items: {
+        /** 上传组件文档文案：upload。 */
+        upload: '拖拽和点击都能选择文件，上传中显示进度层，成功后拖拽框收起并展示文件卡片。',
+        /** 上传组件文档文案：cancel。 */
+        cancel: '上传中点击取消会中止请求并回到初始拖拽区，不弹出错误提示。',
+        /** 上传组件文档文案：error。 */
+        error: '失败时在拖拽框内展示原因和重试入口，不再只依赖全局 toast。',
+        /** 上传组件文档文案：retry。 */
+        retry: '点击重试复用原文件重新上传；重新选择清空失败态回到拖拽区。',
+        /** 上传组件文档文案：remove。 */
+        remove: '删除文件后 v-model 写回空字符串，拖拽区重新出现。',
+        /** 上传组件文档文案：disabled。 */
+        disabled: '禁用态只展示文件卡片并隐藏删除，拖拽区不可交互。',
+        /** 上传组件文档文案：reduceMotion。 */
+        reduceMotion: '系统开启 Reduce Motion 时去掉位移和缩放，只保留约 150ms 淡入淡出；状态切换首尾帧与静止态一致。'
       }
     }
   },

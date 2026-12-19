@@ -9,7 +9,7 @@ import type { UploadExtraData } from '../types';
 export interface HynUploadProps {
   /** 已上传文件的持久化路径，空字符串表示未上传 */
   modelValue?: string;
-  /** 允许的文件后缀，传空数组表示不限制格式 */
+  /** 允许的文件后缀（可带点或不带点），传空数组表示不限制格式；不支持 `image/*` 这类 MIME 通配符 */
   fileType?: string[];
   /** 单个文件大小上限，单位 MB，0 表示不限制 */
   fileSize?: number;

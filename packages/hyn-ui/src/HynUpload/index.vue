@@ -31,7 +31,7 @@
         :before-upload="handleBeforeUpload"
         :http-request="handleHttpRequest"
       >
-        <div v-if="uploading" class="hyn-upload__progress-layer" role="status" aria-live="polite">
+        <div v-if="uploading" class="hyn-upload__progress-layer">
           <div class="hyn-upload__progress-head">
             <span class="hyn-upload__progress-label">{{ t('app.hynUpload.uploading') }}</span>
             <span class="hyn-upload__progress-value">{{ progress }}%</span>
@@ -65,8 +65,44 @@
   </div>
 </template>
 
+<script lang="ts">
+/** 全页面只注入一次的共享过渡样式：关闭根节点动画，并提供所有实例共用的淡入淡出关键帧。 */
+let sharedTransitionStyle: HTMLStyleElement | null = null;
+
+/** 首次使用共享元素过渡时注入根节点规则和共享关键帧，全页面只执行一次。 */
+function ensureSharedTransitionStyle(): void {
+  if (sharedTransitionStyle || typeof document === 'undefined') {
+    return;
+  }
+  sharedTransitionStyle = document.createElement('style');
+  sharedTransitionStyle.dataset.hynUploadShared = 'true';
+  sharedTransitionStyle.textContent = `
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+@keyframes hyn-upload-vt-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes hyn-upload-vt-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}`;
+  document.head.appendChild(sharedTransitionStyle);
+}
+</script>
+
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue';
 import { ElButton, ElIcon, ElProgress, ElTooltip, ElUpload } from 'element-plus';
 import type { UploadInstance, UploadRawFile, UploadRequestOptions } from 'element-plus';
 import { CircleCheckFilled, Delete, Document, UploadFilled, WarningFilled } from '@element-plus/icons-vue';
@@ -176,13 +212,10 @@ function ensureTransitionStyle(): void {
   if (transitionStyle || typeof document === 'undefined') {
     return;
   }
+  ensureSharedTransitionStyle();
   transitionStyle = document.createElement('style');
   transitionStyle.dataset.hynUpload = frameName;
   transitionStyle.textContent = `
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
 ::view-transition-group(${frameName}) {
   animation-duration: 0.32s;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
@@ -197,22 +230,6 @@ function ensureTransitionStyle(): void {
 ::view-transition-new(${frameName}) {
   animation: hyn-upload-vt-in 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
   mix-blend-mode: plus-lighter;
-}
-@keyframes hyn-upload-vt-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-@keyframes hyn-upload-vt-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(${frameName}) {
@@ -237,9 +254,15 @@ function withViewTransition(update: () => void): void {
     return;
   }
   ensureTransitionStyle();
-  document.startViewTransition(() => {
+  const transition = document.startViewTransition(() => {
     update();
     return nextTick();
+  });
+  transition.updateCallbackDone.catch(error => {
+    console.error('[HynUpload] view transition update failed', error);
+  });
+  transition.finished.catch(() => {
+    // 过渡被新切换打断或被浏览器跳过时不视为业务异常。
   });
 }
 
@@ -274,7 +297,7 @@ function handleBeforeUpload(file: UploadRawFile): boolean {
     return false;
   }
   if (props.fileSize) {
-    const isLt = file.size / 1024 / 1024 < props.fileSize;
+    const isLt = file.size / 1024 / 1024 <= props.fileSize;
     if (!isLt) {
       runtime.modal.msgError(t('app.hynUpload.invalidSize', { size: props.fileSize }));
       return false;
@@ -294,15 +317,19 @@ function handleHttpRequest(options: UploadRequestOptions): Promise<void> {
  * 说明：通过运行时 uploadFile 执行传输，失败时保留原文件供重试，中止通过 AbortController 完成。
  */
 function beginUpload(file: UploadRawFile): void {
+  // View Transitions 回调异步执行，先同步挂上请求控制器挡住同帧重复点击和重试。
+  if (abortControllerRef.value) {
+    return;
+  }
+  const controller = new AbortController();
+  abortControllerRef.value = controller;
+
   withViewTransition(() => {
     errorMessage.value = '';
     failedFile.value = null;
     uploading.value = true;
     progress.value = 0;
   });
-
-  const controller = new AbortController();
-  abortControllerRef.value = controller;
 
   void runtime
     .uploadFile({
@@ -313,7 +340,7 @@ function beginUpload(file: UploadRawFile): void {
         if (abortControllerRef.value !== controller) {
           return;
         }
-        // 成功后统一跳到 100，传输阶段封顶 99 避免提前显示完成
+        // 传输阶段封顶 99，成功后直接切换到文件卡片，进度不再回落展示。
         progress.value = Math.min(99, Math.max(0, Math.round(percent)));
       }
     })
@@ -344,6 +371,8 @@ function handleUploadSuccess(result: { fileName?: string; url?: string }, file: 
       throw new Error(t('app.hynUpload.failed'));
     }
     withViewTransition(() => {
+      failedFile.value = null;
+      errorMessage.value = '';
       resetUploadState();
       emit('update:modelValue', path);
       emit('success', { fileName: getFileName(path), storedPath: path, url: result.url || '' });
@@ -362,11 +391,16 @@ function handleUploadError(error: unknown, file: UploadRawFile): void {
   });
 }
 
-/** 取消上传：中止请求并回到可重新选择文件的状态 */
-function handleCancel(): void {
+/** 中止当前进行中的上传请求，不清空界面状态。 */
+function abortActiveRequest(): void {
   const controller = abortControllerRef.value;
   abortControllerRef.value = null;
   controller?.abort();
+}
+
+/** 取消上传：中止请求并回到可重新选择文件的状态 */
+function handleCancel(): void {
+  abortActiveRequest();
   withViewTransition(() => {
     failedFile.value = null;
     errorMessage.value = '';
@@ -377,7 +411,7 @@ function handleCancel(): void {
 /** 重试上传：直接复用失败文件重新发起请求 */
 function handleRetry(): void {
   const file = failedFile.value;
-  if (!file || uploading.value) {
+  if (!file || abortControllerRef.value) {
     return;
   }
   beginUpload(file);
@@ -420,10 +454,23 @@ function handleRemove(): void {
   });
 }
 
+watch(
+  () => props.modelValue,
+  () => {
+    if (!uploading.value && !errorMessage.value && !failedFile.value) {
+      return;
+    }
+    abortActiveRequest();
+    withViewTransition(() => {
+      failedFile.value = null;
+      errorMessage.value = '';
+      resetUploadState();
+    });
+  }
+);
+
 onBeforeUnmount(() => {
-  const controller = abortControllerRef.value;
-  abortControllerRef.value = null;
-  controller?.abort();
+  abortActiveRequest();
   transitionStyle?.remove();
   transitionStyle = null;
 });
@@ -474,7 +521,7 @@ onBeforeUnmount(() => {
     border-color: var(--hyn-upload-accent);
   }
 
-  &.is-failed {
+  &.is-error {
     border-color: color-mix(in srgb, var(--el-color-danger, #f56c6c) 42%, transparent);
   }
 

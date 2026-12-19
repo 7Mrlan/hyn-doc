@@ -3,7 +3,7 @@
     v-if="useSingleUpload"
     v-model="singleModelValue"
     :file-type="fileField.fileType"
-    :file-size="fileField.fileSize"
+    :file-size="fileField.fileSize ?? 5"
     :sub-directory="fileField.subDirectory"
     :tip="fileField.tip"
     :show-tip="fileField.showTip"
@@ -51,7 +51,15 @@ const singleModelValue = computed<string>({
     if (Array.isArray(value)) {
       return typeof value[0] === 'string' ? value[0] : '';
     }
-    return typeof value === 'string' ? value : '';
+    if (typeof value === 'string') {
+      return value;
+    }
+    // 兼容历史对象模型 { name, url }，HynUpload 只展示其中可用的路径字段。
+    if (value && typeof value === 'object') {
+      const record = value as Record<string, unknown>;
+      return typeof record.url === 'string' ? record.url : typeof record.name === 'string' ? record.name : '';
+    }
+    return '';
   },
   set: value => {
     modelValue.value = value;

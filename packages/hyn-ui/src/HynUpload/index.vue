@@ -1,7 +1,16 @@
 <template>
   <div class="hyn-upload" :class="{ 'is-disabled': disabled }">
     <!-- 空闲/上传中和已上传两个状态共用同一位置切换，先出后进避免新旧内容叠影 -->
-    <Transition name="hyn-upload-swap" mode="out-in">
+    <div ref="stageRef" class="hyn-upload__stage" :class="{ 'is-morphing': morphing }">
+      <Transition
+        name="hyn-upload-swap"
+        mode="out-in"
+        @before-leave="handleBeforeLeave"
+        @enter="handleEnter"
+        @after-enter="handleAfterEnter"
+        @enter-cancelled="clearStageHeight"
+        @leave-cancelled="clearStageHeight"
+      >
       <div v-if="hasFile" key="file" class="hyn-upload__panel hyn-upload__file">
         <div class="hyn-upload__file-icon">
           <el-icon><Document /></el-icon>
@@ -68,7 +77,8 @@
           </template>
         </el-upload>
       </div>
-    </Transition>
+      </Transition>
+    </div>
   </div>
 </template>
 
@@ -102,6 +112,9 @@ const { t } = useHynI18n();
 const runtime = useHynRuntime();
 
 const uploadRef = ref<UploadInstance>();
+/** 状态切换期间锁定并过渡外框高度，让拖拽框和文件卡片之间连续变形 */
+const stageRef = ref<HTMLElement | null>(null);
+const morphing = ref(false);
 const uploading = ref(false);
 const progress = ref(0);
 /** 当前进行中的请求控制器，取消上传和组件卸载时都需要中止它 */
@@ -299,6 +312,39 @@ function handleReselect(): void {
   resetUploadState();
 }
 
+/** 切换开始前把外框锁定在当前高度，后续新状态入场时从旧尺寸平滑变形。 */
+function handleBeforeLeave(): void {
+  const stage = stageRef.value;
+  if (!stage) {
+    return;
+  }
+  morphing.value = true;
+  stage.style.height = `${stage.getBoundingClientRect().height}px`;
+}
+
+/** 新状态入场时把外框高度过渡到目标面板高度。 */
+function handleEnter(panel: Element): void {
+  const stage = stageRef.value;
+  if (!stage) {
+    return;
+  }
+  stage.style.height = `${(panel as HTMLElement).offsetHeight}px`;
+}
+
+/** 入场结束后恢复自适应高度，避免固定高度影响后续布局或缩放。 */
+function handleAfterEnter(): void {
+  clearStageHeight();
+}
+
+/** 过渡中断或结束时清理外框显式高度和裁剪状态。 */
+function clearStageHeight(): void {
+  const stage = stageRef.value;
+  morphing.value = false;
+  if (stage) {
+    stage.style.height = '';
+  }
+}
+
 /** 清理上传中状态和 el-upload 内部文件队列，避免再次选择时受旧文件干扰 */
 function resetUploadState(): void {
   uploading.value = false;
@@ -342,6 +388,14 @@ onBeforeUnmount(() => {
   --hyn-upload-border: rgba(234, 88, 12, 0.32);
 
   width: 100%;
+}
+
+.hyn-upload__stage {
+  transition: height 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+
+  &.is-morphing {
+    overflow: hidden;
+  }
 }
 
 .hyn-upload__panel {
@@ -642,12 +696,12 @@ onBeforeUnmount(() => {
 
 .hyn-upload-swap-enter-from {
   opacity: 0;
-  transform: translateY(6px) scale(0.985);
+  transform: translateY(4px) scale(0.99);
 }
 
 .hyn-upload-swap-leave-to {
   opacity: 0;
-  transform: translateY(-4px) scale(0.985);
+  transform: translateY(-2px) scale(0.995);
 }
 
 /* 新状态内部元素错峰 25ms 入场，首尾帧与静止态一致 */
@@ -743,6 +797,10 @@ onBeforeUnmount(() => {
     &.is-hidden {
       transform: none;
     }
+  }
+
+  .hyn-upload__stage {
+    transition: none;
   }
 
   .hyn-upload-swap-enter-active,
